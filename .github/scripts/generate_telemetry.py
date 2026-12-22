@@ -525,9 +525,9 @@ def build_svgs(user, events, scores, out_dir):
     weeks_26 = cal["weeks"][-26:]
     max_c = max(d["contributionCount"] for w in weeks_26 for d in w["contributionDays"]) or 1
     tile_x = 13.0
-    tile_y = 2.7
+    tile_y = 2.8
     origin_x = 148.0
-    origin_y = 496.0
+    origin_y = 504.0
     iso_elems = []
     for w_idx, week in enumerate(weeks_26):
         for d_idx, day in enumerate(week["contributionDays"]):
@@ -547,7 +547,7 @@ def build_svgs(user, events, scores, out_dir):
     recent_26_total = sum(d["contributionCount"] for w in weeks_26 for d in w["contributionDays"])
 
     # Most used languages stacked bar & legend
-    bar_x, bar_y, bar_total_w, bar_h = 24, 606, 852, 14
+    bar_x, bar_y, bar_total_w, bar_h = 24, 620, 852, 14
     cx_bar = bar_x
     lang_segs = []
     for i, (_, pct, lcol) in enumerate(top_langs):
@@ -561,8 +561,8 @@ def build_svgs(user, events, scores, out_dir):
     for i, (lname, pct, lcol) in enumerate(top_langs):
         lx = 24 + i * legend_x_step
         short = "Jupyter" if lname == "Jupyter Notebook" else lname
-        lang_legend.append(f'<rect x="{lx:.1f}" y="636" width="8" height="8" fill="{lcol}"/>')
-        lang_legend.append(f'<text x="{lx + 13:.1f}" y="644" fill="#c9c9e2" font-size="11">{esc(short)} <tspan fill="#f2f2f2" class="mono" font-weight="600">{pct:.1f}%</tspan></text>')
+        lang_legend.append(f'<rect x="{lx:.1f}" y="650" width="8" height="8" fill="{lcol}"/>')
+        lang_legend.append(f'<text x="{lx + 13:.1f}" y="658" fill="#c9c9e2" font-size="11">{esc(short)} <tspan fill="#f2f2f2" class="mono" font-weight="600">{pct:.1f}%</tspan></text>')
 
     calendar_inner = f"""
       {plate_block(plate_right_b64, "// 01 · TELEMETRY · PERFORMANCE & CALENDAR", x=24, y=20, w=852, h=180)}
@@ -576,7 +576,7 @@ def build_svgs(user, events, scores, out_dir):
       <text x="24" y="460" class="sec-disp" font-size="26">3D Isometric Calendar</text>
       <g>{"".join(iso_elems)}</g>
 
-      <g transform="translate(612, 444)">
+      <g transform="translate(612, 448)">
         <rect x="0" y="0" width="264" height="142" fill="#121226" stroke="#0000f2" stroke-width="1.2"/>
         <rect x="0" y="0" width="264" height="3.5" fill="#0000f2"/>
         <text x="20" y="28" class="axis" letter-spacing="0.09em">CURRENT STREAK</text>
@@ -590,9 +590,9 @@ def build_svgs(user, events, scores, out_dir):
 
       {"".join(lang_segs)}
       {"".join(lang_legend)}
-      <text x="24" y="667" class="axis">// OFFICIAL REPOSITORY LANGUAGE BYTE DISTRIBUTION</text>
+      <text x="24" y="684" class="axis">// OFFICIAL REPOSITORY LANGUAGE BYTE DISTRIBUTION</text>
     """
-    write_and_validate(out_dir, "telemetry-calendar.svg", svg_shell(680, css, calendar_inner))
+    write_and_validate(out_dir, "telemetry-calendar.svg", svg_shell(700, css, calendar_inner))
 
     # ==========================================================================
     # CHAPTER 4: telemetry-work.svg (900 x 540)
