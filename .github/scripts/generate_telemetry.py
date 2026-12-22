@@ -616,12 +616,12 @@ def build_svgs(user, events, scores, out_dir):
          "non-generic India catalog with zero hallucinated stays.",
          "Python · LangGraph · Gemini · Streamlit",
          "github.com/riturajthakur1/ai-trip-planner"),
-        ("Lernova Attendsheets", "APP", False,
+        ("Lernova Attendsheets", "LIVE", False,
          "Multi-role academic attendance & anti-proxy QR session",
          "tracking for teachers, students & admins with device",
          "approval, absence workflows & institutional analytics.",
          "TypeScript · React · QR Sessions · Analytics",
-         "github.com/riturajthakur1/lernova-attendsheets"),
+         "attendsheets-lernova.vercel.app"),
     ]
 
     proj_cards = []
@@ -636,9 +636,10 @@ def build_svgs(user, events, scores, out_dir):
         if is_feat:
             proj_cards.append(f'<rect x="{cx}" y="{cy}" width="{cw}" height="3.5" fill="#0000f2"/>')
         pw = 46 if len(pill) <= 3 else 52
-        pbg = "#0000f2" if is_feat else "#19192f"
-        pbdr = "#0000f2" if is_feat else "#6c7bff"
-        pfg = "#ffffff" if is_feat else "#8f9bff"
+        is_live = pill == "LIVE"
+        pbg = "#0000f2" if is_live else "#19192f"
+        pbdr = "#0000f2" if is_live else "#6c7bff"
+        pfg = "#ffffff" if is_live else "#8f9bff"
         proj_cards.append(f'<text x="{cx + 20}" y="{cy + 31}" class="disp" font-size="22" font-weight="400" fill="#f2f2f2">{esc(title)}</text>')
         proj_cards.append(f'<rect x="{cx + cw - pw - 16}" y="{cy + 14}" width="{pw}" height="20" fill="{pbg}" stroke="{pbdr}" stroke-width="1"/>')
         proj_cards.append(f'<text x="{cx + cw - pw / 2 - 16:.1f}" y="{cy + 27.5}" text-anchor="middle" fill="{pfg}" font-size="9.2" font-weight="600" class="mono">{esc(pill)}</text>')
