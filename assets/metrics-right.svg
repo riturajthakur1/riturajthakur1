@@ -394,12 +394,12 @@
 <polygon points="202.0,426.9 211.0,431.4 211.0,439.0 202.0,434.5" fill="#00008c" stroke="#19192f" stroke-width="0.35"/>
 <polygon points="220.0,426.9 211.0,431.4 211.0,439.0 220.0,434.5" fill="#00005e" stroke="#19192f" stroke-width="0.35"/>
 <polygon points="211.0,422.4 220.0,426.9 211.0,431.4 202.0,426.9" fill="#0000c2" stroke="#19192f" stroke-width="0.35"/>
-<polygon points="193.0,428.3 202.0,432.8 202.0,443.5 193.0,439.0" fill="#0000c2" stroke="#19192f" stroke-width="0.35"/>
-<polygon points="211.0,428.3 202.0,432.8 202.0,443.5 211.0,439.0" fill="#000082" stroke="#19192f" stroke-width="0.35"/>
-<polygon points="202.0,423.8 211.0,428.3 202.0,432.8 193.0,428.3" fill="#1428ff" stroke="#19192f" stroke-width="0.35"/>
-<polygon points="184.0,431.2 193.0,435.7 193.0,448.0 184.0,443.5" fill="#0000c2" stroke="#19192f" stroke-width="0.35"/>
-<polygon points="202.0,431.2 193.0,435.7 193.0,448.0 202.0,443.5" fill="#000082" stroke="#19192f" stroke-width="0.35"/>
-<polygon points="193.0,426.7 202.0,431.2 193.0,435.7 184.0,431.2" fill="#1428ff" stroke="#19192f" stroke-width="0.35"/>
+<polygon points="193.0,426.7 202.0,431.2 202.0,443.5 193.0,439.0" fill="#0000c2" stroke="#19192f" stroke-width="0.35"/>
+<polygon points="211.0,426.7 202.0,431.2 202.0,443.5 211.0,439.0" fill="#000082" stroke="#19192f" stroke-width="0.35"/>
+<polygon points="202.0,422.2 211.0,426.7 202.0,431.2 193.0,426.7" fill="#1428ff" stroke="#19192f" stroke-width="0.35"/>
+<polygon points="184.0,432.8 193.0,437.3 193.0,448.0 184.0,443.5" fill="#0000c2" stroke="#19192f" stroke-width="0.35"/>
+<polygon points="202.0,432.8 193.0,437.3 193.0,448.0 202.0,443.5" fill="#000082" stroke="#19192f" stroke-width="0.35"/>
+<polygon points="193.0,428.3 202.0,432.8 193.0,437.3 184.0,432.8" fill="#1428ff" stroke="#19192f" stroke-width="0.35"/>
 <polygon points="175.0,434.1 184.0,438.6 184.0,452.5 175.0,448.0" fill="#0000c2" stroke="#19192f" stroke-width="0.35"/>
 <polygon points="193.0,434.1 184.0,438.6 184.0,452.5 193.0,448.0" fill="#000082" stroke="#19192f" stroke-width="0.35"/>
 <polygon points="184.0,429.6 193.0,434.1 184.0,438.6 175.0,434.1" fill="#1428ff" stroke="#19192f" stroke-width="0.35"/>
@@ -451,45 +451,45 @@
 <polygon points="247.0,431.4 256.0,435.9 256.0,443.5 247.0,439.0" fill="#00008c" stroke="#19192f" stroke-width="0.35"/>
 <polygon points="265.0,431.4 256.0,435.9 256.0,443.5 265.0,439.0" fill="#00005e" stroke="#19192f" stroke-width="0.35"/>
 <polygon points="256.0,426.9 265.0,431.4 256.0,435.9 247.0,431.4" fill="#0000c2" stroke="#19192f" stroke-width="0.35"/>
-<polygon points="238.0,440.5 247.0,445.0 247.0,448.0 238.0,443.5" fill="#161634" stroke="#19192f" stroke-width="0.35"/>
-<polygon points="256.0,440.5 247.0,445.0 247.0,448.0 256.0,443.5" fill="#0e0e24" stroke="#19192f" stroke-width="0.35"/>
-<polygon points="247.0,436.0 256.0,440.5 247.0,445.0 238.0,440.5" fill="#23234a" stroke="#19192f" stroke-width="0.35"/>
+<polygon points="238.0,434.4 247.0,438.9 247.0,448.0 238.0,443.5" fill="#00008c" stroke="#19192f" stroke-width="0.35"/>
+<polygon points="256.0,434.4 247.0,438.9 247.0,448.0 256.0,443.5" fill="#00005e" stroke="#19192f" stroke-width="0.35"/>
+<polygon points="247.0,429.9 256.0,434.4 247.0,438.9 238.0,434.4" fill="#0000c2" stroke="#19192f" stroke-width="0.35"/>
 </g>
 
       <g transform="translate(312, 344)">
         <rect x="0" y="0" width="146" height="96" fill="#121226" stroke="#0000f2" stroke-width="1"/>
         <rect x="0" y="0" width="146" height="3" fill="#0000f2"/>
         <text x="13" y="23" class="axis" letter-spacing="0.08em">CURRENT STREAK</text>
-        <text x="13" y="46" class="disp" font-size="22" font-weight="400" fill="#f2f2f2">10 DAYS</text>
+        <text x="13" y="46" class="disp" font-size="22" font-weight="400" fill="#f2f2f2">11 DAYS</text>
         <line x1="13" y1="56" x2="133" y2="56" stroke="#2c2c66" stroke-width="0.8"/>
         <text x="13" y="72" class="axis" letter-spacing="0.08em">PAST 18 WEEKS</text>
-        <text x="13" y="88" class="mono" font-size="11.5" font-weight="600" fill="#8f9bff">119 <tspan fill="#9e9eb8" font-size="8.5" font-weight="400">CONTRIBS</tspan></text>
+        <text x="13" y="88" class="mono" font-size="11.5" font-weight="600" fill="#8f9bff">121 <tspan fill="#9e9eb8" font-size="8.5" font-weight="400">CONTRIBS</tspan></text>
       </g>
     
 <line x1="22" y1="468" x2="458" y2="468" stroke="#0000f2" stroke-opacity="0.75" stroke-width="1" stroke-dasharray="1.5 3.5"/>
 <text x="22" y="488" class="eyebrow">#07 LANGUAGES</text>
-<rect x="22.00" y="500" width="198.38" height="11" fill="#3178c6"/>
-<rect x="220.38" y="500" width="98.54" height="11" fill="#DA5B0B"/>
-<rect x="318.92" y="500" width="62.78" height="11" fill="#3572A5"/>
-<rect x="381.70" y="500" width="46.65" height="11" fill="#663399"/>
-<rect x="428.35" y="500" width="14.82" height="11" fill="#f1e05a"/>
-<rect x="443.18" y="500" width="9.16" height="11" fill="#ff5a03"/>
-<rect x="452.33" y="500" width="5.67" height="11" fill="#e34c26"/>
+<rect x="22.00" y="500" width="202.30" height="11" fill="#3178c6"/>
+<rect x="224.30" y="500" width="109.44" height="11" fill="#DA5B0B"/>
+<rect x="333.74" y="500" width="54.06" height="11" fill="#3572A5"/>
+<rect x="387.80" y="500" width="51.01" height="11" fill="#663399"/>
+<rect x="438.82" y="500" width="16.13" height="11" fill="#f1e05a"/>
+<rect x="454.95" y="500" width="2.62" height="11" fill="#e34c26"/>
+<rect x="457.56" y="500" width="2.00" height="11" fill="#89e051"/>
 <rect x="22" y="500" width="436" height="11" fill="none" stroke="#2c2c66" stroke-width="0.8"/>
 <rect x="22" y="522.5" width="6" height="6" fill="#3178c6"/>
-<text x="32" y="529" class="muted">TypeScript <tspan fill="#f2f2f2" class="mono">45.5%</tspan></text>
+<text x="32" y="529" class="muted">TypeScript <tspan fill="#f2f2f2" class="mono">46.4%</tspan></text>
 <rect x="138" y="522.5" width="6" height="6" fill="#DA5B0B"/>
-<text x="148" y="529" class="muted">Jupyter <tspan fill="#f2f2f2" class="mono">22.6%</tspan></text>
+<text x="148" y="529" class="muted">Jupyter <tspan fill="#f2f2f2" class="mono">25.1%</tspan></text>
 <rect x="274" y="522.5" width="6" height="6" fill="#3572A5"/>
-<text x="284" y="529" class="muted">Python <tspan fill="#f2f2f2" class="mono">14.4%</tspan></text>
+<text x="284" y="529" class="muted">Python <tspan fill="#f2f2f2" class="mono">12.4%</tspan></text>
 <rect x="370" y="522.5" width="6" height="6" fill="#663399"/>
-<text x="380" y="529" class="muted">CSS <tspan fill="#f2f2f2" class="mono">10.7%</tspan></text>
+<text x="380" y="529" class="muted">CSS <tspan fill="#f2f2f2" class="mono">11.7%</tspan></text>
 <rect x="22" y="541.5" width="6" height="6" fill="#f1e05a"/>
-<text x="32" y="548" class="muted">JavaScript <tspan fill="#f2f2f2" class="mono">3.4%</tspan></text>
-<rect x="138" y="541.5" width="6" height="6" fill="#ff5a03"/>
-<text x="148" y="548" class="muted">Astro <tspan fill="#f2f2f2" class="mono">2.1%</tspan></text>
-<rect x="274" y="541.5" width="6" height="6" fill="#e34c26"/>
-<text x="284" y="548" class="muted">HTML <tspan fill="#f2f2f2" class="mono">1.3%</tspan></text>
+<text x="32" y="548" class="muted">JavaScript <tspan fill="#f2f2f2" class="mono">3.7%</tspan></text>
+<rect x="138" y="541.5" width="6" height="6" fill="#e34c26"/>
+<text x="148" y="548" class="muted">HTML <tspan fill="#f2f2f2" class="mono">0.6%</tspan></text>
+<rect x="274" y="541.5" width="6" height="6" fill="#89e051"/>
+<text x="284" y="548" class="muted">Shell <tspan fill="#f2f2f2" class="mono">0.1%</tspan></text>
 <line x1="22" y1="568" x2="458" y2="568" stroke="#0000f2" stroke-opacity="0.75" stroke-width="1" stroke-dasharray="1.5 3.5"/>
 <text x="22" y="588" class="eyebrow">#08 SELECTED WORK</text>
 <text x="22" y="613" class="sec-disp">Featured Builds</text>
