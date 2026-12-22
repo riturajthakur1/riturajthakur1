@@ -525,14 +525,14 @@ def build_svgs(user, events, scores, out_dir):
     weeks_26 = cal["weeks"][-26:]
     max_c = max(d["contributionCount"] for w in weeks_26 for d in w["contributionDays"]) or 1
     tile_x = 13.0
-    tile_y = 3.6
+    tile_y = 2.7
     origin_x = 148.0
-    origin_y = 468.0
+    origin_y = 496.0
     iso_elems = []
     for w_idx, week in enumerate(weeks_26):
         for d_idx, day in enumerate(week["contributionDays"]):
             cnt = day["contributionCount"]
-            h = 3.5 if cnt == 0 else min(34.0, 7.0 + (cnt / max_c) * 27.0)
+            h = 3.5 if cnt == 0 else min(28.0, 6.0 + (cnt / max_c) * 22.0)
             cx = origin_x + (w_idx - d_idx) * tile_x
             cy = origin_y + (w_idx + d_idx) * tile_y
             top_col, left_col, right_col = iso_cobalt_colors(cnt, max_c)
@@ -574,7 +574,7 @@ def build_svgs(user, events, scores, out_dir):
       <text x="24" y="429" class="eyebrow">#05 CONTRIBUTIONS &amp; LANGUAGES</text>
       <text x="876" y="429" text-anchor="end" class="axis">26-WEEK ISOMETRIC SNAPSHOT</text>
       <text x="24" y="460" class="sec-disp" font-size="26">3D Isometric Calendar</text>
-      <g transform="translate(0, -10)">{"".join(iso_elems)}</g>
+      <g>{"".join(iso_elems)}</g>
 
       <g transform="translate(612, 444)">
         <rect x="0" y="0" width="264" height="142" fill="#121226" stroke="#0000f2" stroke-width="1.2"/>
