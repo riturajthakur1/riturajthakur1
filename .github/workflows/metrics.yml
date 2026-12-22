@@ -37,12 +37,12 @@ jobs:
 
       - name: Commit updated telemetry SVGs
         run: |
-          if git diff --quiet assets/telemetry-*.svg; then
+          if git diff --quiet assets/*.svg; then
             echo "No telemetry changes to commit."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/telemetry-*.svg
+          git add assets/*.svg
           git commit -m "chore: refresh GitHub telemetry SVGs"
           git push

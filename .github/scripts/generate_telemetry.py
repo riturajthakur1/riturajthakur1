@@ -595,88 +595,92 @@ def build_svgs(user, events, scores, out_dir):
     write_and_validate(out_dir, "telemetry-calendar.svg", svg_shell(700, css, calendar_inner))
 
     # ==========================================================================
-    # CHAPTER 4: telemetry-work.svg (900 x 540)
+    # CHAPTER 4: telemetry-work-header.svg (900x92) + 6 clickable card SVGs (444x184)
     # ==========================================================================
-    projects = [
-        ("MindMetric", "LIVE", True,
-         "Full-stack student mental health score estimator (0–10)",
-         "predicting from 12 lifestyle habits with a tuned",
-         "scikit-learn Random Forest pipeline, FastAPI & Next.js.",
+    work_header_inner = """
+      <text x="24" y="34" class="eyebrow">#06 SELECTED WORK</text>
+      <text x="876" y="34" text-anchor="end" class="axis">03 LIVE WEBSITES · 03 AI AGENTS</text>
+      <text x="24" y="70" class="sec-disp" font-size="32">Featured Builds</text>
+      <text x="876" y="68" text-anchor="end" fill="#8f9bff" font-size="10.2" font-weight="600" class="mono" letter-spacing="0.06em">CLICK ANY CARD TO OPEN LIVE SITE OR REPO ↗</text>
+    """
+    write_and_validate(out_dir, "telemetry-work-header.svg", svg_shell(92, css, work_header_inner))
+
+    clickable_projects = [
+        ("card-mindmetric.svg", "MindMetric", "LIVE SITE ↗", True,
+         "Full-stack student mental health score web app (0–10)",
+         "powered by a tuned scikit-learn Random Forest",
+         "pipeline, FastAPI backend & Next.js frontend.",
          "Python · scikit-learn · FastAPI · Next.js",
-         "mental-health-score-2-1zdy.onrender.com"),
-        ("4CE Workbench", "3D", False,
-         "Sovereign on-premise agentic AI workbench experience",
-         "featuring Next.js 15, Three.js, custom GLSL halftone",
-         "shaders, drag/flip physics & synthesized Web Audio.",
-         "Next.js 15 · TypeScript · Three.js · GLSL",
-         "github.com/riturajthakur1/4ce-dev"),
-        ("Bespoke India AI Trip Planner", "AI", False,
+         "mental-health-score-2-1zdy.onrender.com", "OPEN LIVE ↗"),
+        ("card-lernova.svg", "Lernova Attendsheets", "LIVE SITE ↗", True,
+         "Live multi-role academic attendance & anti-proxy QR",
+         "website for teachers, students & admins with",
+         "device approval, absence workflows & analytics.",
+         "TypeScript · React · Web App · QR",
+         "attendsheets-lernova.vercel.app", "OPEN LIVE ↗"),
+        ("card-4ce.svg", "4CE Workbench", "AI AGENT ↗", False,
+         "Sovereign on-premise multi-model agentic AI",
+         "workbench with interactive Three.js GLSL halftone",
+         "interface, drag/flip physics & Web Audio synthesis.",
+         "Next.js 15 · Agentic AI · Three.js · GLSL",
+         "github.com/riturajthakur1/4ce-dev", "VIEW REPO ↗"),
+        ("card-trip-planner.svg", "Bespoke India AI Trip Planner", "AI AGENT ↗", False,
          "Stateful travel planning agent built with LangGraph,",
          "Instructor & Gemini — grounded strictly on a curated",
-         "non-generic India catalog with zero hallucinated stays.",
+         "non-generic India catalog with zero hallucinations.",
          "Python · LangGraph · Gemini · Streamlit",
-         "github.com/riturajthakur1/ai-trip-planner"),
-        ("Lernova Attendsheets", "LIVE", False,
-         "Multi-role academic attendance & anti-proxy QR session",
-         "tracking for teachers, students & admins with device",
-         "approval, absence workflows & institutional analytics.",
-         "TypeScript · React · QR Sessions · Analytics",
-         "attendsheets-lernova.vercel.app"),
+         "github.com/riturajthakur1/ai-trip-planner", "VIEW REPO ↗"),
+        ("card-sarvam.svg", "Sarvam Coding Agents", "LIVE SITE ↗", True,
+         "Live concept product & download website for",
+         "Sarvam AI Coding Agents built with Astro,",
+         "TypeScript & Tailwind CSS interactive islands.",
+         "Astro · TypeScript · Tailwind · Web",
+         "sarvam-coding-agents-concept.vercel.app", "OPEN LIVE ↗"),
+        ("card-dental.svg", "Dental Clinic AI Call Agent", "VOICE AGENT ↗", False,
+         "Voice AI reception & appointment booking agent",
+         "built with n8n, local Faster-Whisper / Vapi.ai",
+         "& automated Google Sheets / Excel slot scheduling.",
+         "Python · n8n · Faster-Whisper · Vapi.ai",
+         "github.com/riturajthakur1/dental-clinic-ai-call-agent", "VIEW REPO ↗"),
     ]
 
-    proj_cards = []
-    cw, ch = 418, 162
-    for idx, (title, pill, is_feat, l1, l2, l3, tags, url_note) in enumerate(projects):
-        col = idx % 2
-        row = idx // 2
-        cx = 24 + col * (cw + 16)
-        cy = 84 + row * (ch + 16)
-        bcol = "#0000f2" if is_feat else "#2c2c66"
-        proj_cards.append(f'<rect x="{cx}" y="{cy}" width="{cw}" height="{ch}" fill="#121226" stroke="{bcol}" stroke-width="1.2"/>')
-        if is_feat:
-            proj_cards.append(f'<rect x="{cx}" y="{cy}" width="{cw}" height="3.5" fill="#0000f2"/>')
-        pw = 46 if len(pill) <= 3 else 52
-        is_live = pill == "LIVE"
-        pbg = "#0000f2" if is_live else "#19192f"
-        pbdr = "#0000f2" if is_live else "#6c7bff"
-        pfg = "#ffffff" if is_live else "#8f9bff"
-        proj_cards.append(f'<text x="{cx + 20}" y="{cy + 31}" class="disp" font-size="22" font-weight="400" fill="#f2f2f2">{esc(title)}</text>')
-        proj_cards.append(f'<rect x="{cx + cw - pw - 16}" y="{cy + 14}" width="{pw}" height="20" fill="{pbg}" stroke="{pbdr}" stroke-width="1"/>')
-        proj_cards.append(f'<text x="{cx + cw - pw / 2 - 16:.1f}" y="{cy + 27.5}" text-anchor="middle" fill="{pfg}" font-size="9.2" font-weight="600" class="mono">{esc(pill)}</text>')
-        proj_cards.append(f'<text x="{cx + 20}" y="{cy + 60}" fill="#c6c6de" font-size="12.2">{esc(l1)}</text>')
-        proj_cards.append(f'<text x="{cx + 20}" y="{cy + 78}" fill="#c6c6de" font-size="12.2">{esc(l2)}</text>')
-        proj_cards.append(f'<text x="{cx + 20}" y="{cy + 96}" fill="#c6c6de" font-size="12.2">{esc(l3)}</text>')
-        proj_cards.append(f'<line x1="{cx + 20}" y1="{cy + 114}" x2="{cx + cw - 20}" y2="{cy + 114}" stroke="#2c2c66" stroke-width="0.8"/>')
-        proj_cards.append(f'<text x="{cx + 20}" y="{cy + 134}" fill="#8f9bff" font-size="10.4" class="mono">{esc(tags)}</text>')
-        proj_cards.append(f'<text x="{cx + 20}" y="{cy + 150}" fill="#7c7ca6" font-size="9.4" class="mono">{esc(url_note)}</text>')
-
-    also_built = [
-        ("Dental Clinic AI Call Agent", "VOICE", False, "n8n · Faster-Whisper · Vapi.ai", "Voice AI reception & automated calendar slot booking", "dental-clinic-ai-call-agent"),
-        ("Sarvam Coding Agents", "LIVE", True, "Astro · TS · Tailwind", "Unofficial concept product & download page", "sarvam-coding-agents-concept.vercel.app"),
-    ]
-    also_cards = []
-    for i, (title, badge, is_live, stack, desc, url_note) in enumerate(also_built):
-        ax = 24 + i * (418 + 16)
-        bw = 42 if len(badge) <= 4 else 48
-        bbg = "#0000f2" if is_live else "#19192f"
-        bbdr = "#0000f2" if is_live else "#6c7bff"
-        bfg = "#ffffff" if is_live else "#8f9bff"
-        also_cards.append(f'<rect x="{ax}" y="446" width="418" height="74" fill="#121226" stroke="#2c2c66" stroke-width="1"/>')
-        also_cards.append(f'<text x="{ax + 18}" y="468" class="disp" font-size="16" font-weight="400" fill="#f2f2f2">{esc(title)}</text>')
-        also_cards.append(f'<rect x="{ax + 402 - bw}" y="454" width="{bw}" height="17" fill="{bbg}" stroke="{bbdr}" stroke-width="0.9"/>')
-        also_cards.append(f'<text x="{ax + 402 - bw / 2:.1f}" y="465.5" text-anchor="middle" fill="{bfg}" font-size="8.0" font-weight="600" class="mono">{esc(badge)}</text>')
-        also_cards.append(f'<text x="{ax + 18}" y="489" fill="#c6c6de" font-size="11.0">{esc(desc)}</text>')
-        also_cards.append(f'<text x="{ax + 18}" y="508" fill="#8f9bff" font-size="9.0" class="mono">{esc(stack)}</text>')
-        also_cards.append(f'<text x="{ax + 402}" y="508" text-anchor="end" fill="#7c7ca6" font-size="8.6" class="mono">{esc(url_note)}</text>')
-
-    work_inner = f"""
-      <text x="24" y="32" class="eyebrow">#06 SELECTED WORK</text>
-      <text x="876" y="32" text-anchor="end" class="axis">04 FLAGSHIP · 02 ADDITIONAL</text>
-      <text x="24" y="66" class="sec-disp" font-size="30">Featured Builds</text>
-      {"".join(proj_cards)}
-      {"".join(also_cards)}
-    """
-    write_and_validate(out_dir, "telemetry-work.svg", svg_shell(540, css, work_inner))
+    CW, CH = 444, 184
+    for fname, title, badge, is_live, l1, l2, l3, tags, url_note, cta in clickable_projects:
+        bcol = "#0000f2" if is_live else "#2c2c66"
+        bw_outer = "2.5" if is_live else "2"
+        top_bar_h = "4" if is_live else "3.5"
+        badge_w = 104 if len(badge) <= 11 else 114
+        badge_bg = "#0000f2" if is_live else "#19192f"
+        badge_bdr = "#0000f2" if is_live else "#6c7bff"
+        badge_fg = "#ffffff" if is_live else "#8f9bff"
+        live_dot = (
+            f'<circle cx="{CW - badge_w - 6:.1f}" cy="31" r="3.4" fill="#39d353"/>'
+            if is_live
+            else f'<rect x="{CW - badge_w - 9:.1f}" y="27.8" width="6" height="6" fill="#6c7bff"/>'
+        )
+        title_size = "20.5" if len(title) > 22 else "23"
+        card_svg = "\n".join([
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="{CW}" height="{CH}" viewBox="0 0 {CW} {CH}">',
+            f"<style>{css}</style>",
+            f"<defs>{SHARED_DEFS}</defs>",
+            f'<rect x="0" y="0" width="{CW}" height="{CH}" fill="#121226"/>',
+            f'<rect x="2" y="2" width="{CW - 4}" height="{CH - 4}" filter="url(#grain)" opacity="0.036"/>',
+            f'<rect x="1.25" y="1.25" width="{CW - 2.5}" height="{CH - 2.5}" fill="none" stroke="{bcol}" stroke-width="{bw_outer}"/>',
+            f'<rect x="0" y="0" width="{CW}" height="{top_bar_h}" fill="#0000f2"/>',
+            f'<text x="20" y="38" class="disp" font-size="{title_size}" font-weight="400" fill="#f2f2f2">{esc(title)}</text>',
+            f'<rect x="{CW - badge_w - 18:.1f}" y="19" width="{badge_w}" height="24" fill="{badge_bg}" stroke="{badge_bdr}" stroke-width="1"/>',
+            live_dot,
+            f'<text x="{CW - badge_w / 2 - 13:.1f}" y="34.5" text-anchor="middle" fill="{badge_fg}" font-size="9.0" font-weight="600" class="mono" letter-spacing="0.05em">{esc(badge)}</text>',
+            f'<text x="20" y="69" fill="#c9c9e2" font-size="12.2">{esc(l1)}</text>',
+            f'<text x="20" y="88" fill="#c9c9e2" font-size="12.2">{esc(l2)}</text>',
+            f'<text x="20" y="107" fill="#c9c9e2" font-size="12.2">{esc(l3)}</text>',
+            f'<line x1="20" y1="126" x2="{CW - 20}" y2="126" stroke="#2c2c66" stroke-width="0.9"/>',
+            f'<text x="20" y="147" fill="#8f9bff" font-size="10.4" class="mono">{esc(tags)}</text>',
+            f'<text x="20" y="167" fill="#7c7ca6" font-size="9.2" class="mono">{esc(url_note)}</text>',
+            f'<text x="{CW - 20}" y="167" text-anchor="end" fill="{"#00f0ff" if is_live else "#8f9bff"}" font-size="9.2" font-weight="600" class="mono" letter-spacing="0.06em">{esc(cta)}</text>',
+            "</svg>",
+        ])
+        write_and_validate(out_dir, fname, card_svg)
 
     # ==========================================================================
     # CHAPTER 5: telemetry-stack.svg (900 x 540)
