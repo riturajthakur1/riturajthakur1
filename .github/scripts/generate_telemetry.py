@@ -546,22 +546,33 @@ def build_svgs(user, events, scores, out_dir):
 
     recent_26_total = sum(d["contributionCount"] for w in weeks_26 for d in w["contributionDays"])
 
-    # Most used languages stacked bar & legend
+    # Most used languages stacked bar & legend (Hermes Klein-blue ramp)
+    hermes_lang_palette = [
+        "#0000f2",  # electric Klein blue
+        "#3b4cff",  # bright cobalt-indigo
+        "#6c7bff",  # luminous periwinkle
+        "#a5b0ff",  # ice-lavender
+        "#00f0ff",  # electric cyan accent
+        "#f2f2f2",  # silver-white
+        "#434385",  # muted indigo
+    ]
     bar_x, bar_y, bar_total_w, bar_h = 24, 620, 852, 14
     cx_bar = bar_x
     lang_segs = []
-    for i, (_, pct, lcol) in enumerate(top_langs):
+    for i, (_, pct, _) in enumerate(top_langs):
+        lcol = hermes_lang_palette[i % len(hermes_lang_palette)]
         seg_w = (bar_total_w - (cx_bar - bar_x)) if i == len(top_langs) - 1 else (pct / 100.0) * bar_total_w
-        lang_segs.append(f'<rect x="{cx_bar:.2f}" y="{bar_y}" width="{max(2, seg_w):.2f}" height="{bar_h}" fill="{lcol}"/>')
+        lang_segs.append(f'<rect x="{cx_bar:.2f}" y="{bar_y}" width="{max(2, seg_w):.2f}" height="{bar_h}" fill="{lcol}" stroke="#19192f" stroke-width="0.8"/>')
         cx_bar += seg_w
-    lang_segs.append(f'<rect x="{bar_x}" y="{bar_y}" width="{bar_total_w}" height="{bar_h}" fill="none" stroke="#2c2c66" stroke-width="1"/>')
+    lang_segs.append(f'<rect x="{bar_x}" y="{bar_y}" width="{bar_total_w}" height="{bar_h}" fill="none" stroke="#0000f2" stroke-opacity="0.7" stroke-width="1"/>')
 
     legend_x_step = 852 / max(len(top_langs), 1)
     lang_legend = []
-    for i, (lname, pct, lcol) in enumerate(top_langs):
+    for i, (lname, pct, _) in enumerate(top_langs):
+        lcol = hermes_lang_palette[i % len(hermes_lang_palette)]
         lx = 24 + i * legend_x_step
         short = "Jupyter" if lname == "Jupyter Notebook" else lname
-        lang_legend.append(f'<rect x="{lx:.1f}" y="650" width="8" height="8" fill="{lcol}"/>')
+        lang_legend.append(f'<rect x="{lx:.1f}" y="650" width="8" height="8" fill="{lcol}" stroke="#2c2c66" stroke-width="0.6"/>')
         lang_legend.append(f'<text x="{lx + 13:.1f}" y="658" fill="#c9c9e2" font-size="11">{esc(short)} <tspan fill="#f2f2f2" class="mono" font-weight="600">{pct:.1f}%</tspan></text>')
 
     calendar_inner = f"""

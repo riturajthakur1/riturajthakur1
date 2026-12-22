@@ -5,7 +5,7 @@
   <a href="https://github.com/riturajthakur1"><img src="./assets/telemetry-activity.svg" alt="GitHub Overview & IST Coding Habits" width="100%" /></a>
 </p>
 <p align="center">
-  <a href="https://www.riturajthakur.me/"><img src="./assets/telemetry-calendar.svg?v=2" alt="PageSpeed Insights, 26-Week 3D Isometric Contributions Calendar & Languages" width="100%" /></a>
+  <a href="https://www.riturajthakur.me/"><img src="./assets/telemetry-calendar.svg?v=3" alt="PageSpeed Insights, 26-Week 3D Isometric Contributions Calendar & Languages" width="100%" /></a>
 </p>
 <p align="center">
   <img src="./assets/telemetry-work-header.svg" alt="Selected Work — 03 Live Websites and 03 AI Agents" width="100%" />
