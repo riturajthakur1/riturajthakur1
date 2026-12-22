@@ -1,4 +1,15 @@
 <p align="center">
-  <a href="https://www.riturajthakur.me/"><img src="./assets/metrics-left.svg" alt="Rituraj Thakur — About, GitHub Overview, IST Coding Habits, and Tech Stack" width="49%" valign="top" /></a>
-  <a href="https://github.com/riturajthakur1?tab=repositories"><img src="./assets/metrics-right.svg" alt="Rituraj Thakur — PageSpeed Insights, 3D Isometric Contributions Calendar, Languages, Selected Work, and Open Source" width="49%" valign="top" /></a>
+  <a href="https://www.riturajthakur.me/"><img src="./assets/telemetry-hero.svg" alt="Rituraj Thakur — Identity, About & Contact" width="100%" /></a>
+</p>
+<p align="center">
+  <a href="https://github.com/riturajthakur1"><img src="./assets/telemetry-activity.svg" alt="GitHub Overview & IST Coding Habits" width="100%" /></a>
+</p>
+<p align="center">
+  <a href="https://www.riturajthakur.me/"><img src="./assets/telemetry-calendar.svg" alt="PageSpeed Insights, 26-Week 3D Isometric Contributions Calendar & Languages" width="100%" /></a>
+</p>
+<p align="center">
+  <a href="https://github.com/riturajthakur1?tab=repositories"><img src="./assets/telemetry-work.svg" alt="Selected Work — MindMetric, 4CE Workbench, Bespoke India AI Trip Planner, Lernova Attendsheets" width="100%" /></a>
+</p>
+<p align="center">
+  <a href="https://github.com/riturajthakur1?tab=repositories"><img src="./assets/telemetry-stack.svg" alt="Tech Stack, Notable Open-Source & Milestones" width="100%" /></a>
 </p>

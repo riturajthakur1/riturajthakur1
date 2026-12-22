@@ -6,7 +6,7 @@ on:
     - cron: "0 */12 * * *"
   # Manual trigger from the Actions tab
   workflow_dispatch:
-  # Refresh when generator script or workflow changes
+  # Refresh when generator script, assets, or workflow changes
   push:
     branches: ["main"]
     paths:
@@ -37,12 +37,12 @@ jobs:
 
       - name: Commit updated telemetry SVGs
         run: |
-          if git diff --quiet assets/metrics-left.svg assets/metrics-right.svg; then
+          if git diff --quiet assets/telemetry-*.svg; then
             echo "No telemetry changes to commit."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/metrics-left.svg assets/metrics-right.svg
+          git add assets/telemetry-*.svg
           git commit -m "chore: refresh GitHub telemetry SVGs"
           git push

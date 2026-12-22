@@ -1,24 +1,14 @@
 #!/usr/bin/env python3
 """
-Hermes-inspired GitHub Telemetry SVG generator for @riturajthakur1.
-Uses Python 3 standard library only — zero external packages required.
+Hermes-inspired full-width (900px) scrollable GitHub Telemetry SVG generator
+for @riturajthakur1. Uses Python 3 standard library only — zero external deps.
 
-Design tokens adapted from https://hermesagent.com/:
-  - Canvas: #19192f (deep indigo-obsidian with subtle fine film grain)
-  - Surface: #121226
-  - Primary Accent: #0000f2 (electric Klein cobalt blue) / #1428ff / #0000c2
-  - Highlight: #f2f2f2 / #ffffff / periwinkle #6c7bff
-  - Muted: #9e9eb8 / #6f6f91
-  - Fonts: Embedded Oswald (display headings) + Mona Sans (body) + system mono
-  - Geometry: Sharp 0px Neo-Brutalist corners, dotted cobalt dividers,
-              pixel-art rectilinear icons, duotone Klein-blue woodcut plates.
-
-Modes:
-  Live (GitHub Actions):
-    python3 .github/scripts/generate_telemetry.py --out assets
-
-  Offline / cached snapshot:
-    python3 .github/scripts/generate_telemetry.py --stats gh_stats.json --events gh_events.json --out assets --skip-pagespeed
+Outputs 5 vertically stacked editorial chapters into `assets/`:
+  1. telemetry-hero.svg      (900x460)  — Engraving Plate + Identity & Bio
+  2. telemetry-activity.svg  (900x640)  — KPI Overview + 24h/Day/Focus IST Charts
+  3. telemetry-calendar.svg  (900x680)  — Engraving Plate + PageSpeed + 26W 3D Iso + Languages
+  4. telemetry-work.svg      (900x540)  — Featured Builds 2x2 Showcase + Also Built
+  5. telemetry-stack.svg     (900x540)  — Tech Stack Bands + OSS Repos & Highlights
 """
 
 import argparse
@@ -34,8 +24,7 @@ from xml.etree import ElementTree as ET
 
 USERNAME = "riturajthakur1"
 PORTFOLIO_URL = "https://www.riturajthakur.me/"
-SVG_W = 480
-SVG_H = 940
+W = 900
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 ASSETS_DIR = os.path.normpath(os.path.join(SCRIPT_DIR, "..", "assets"))
@@ -163,7 +152,6 @@ def cobalt_level(count, max_val):
 
 
 def iso_cobalt_colors(count, max_c):
-    # Returns (top, left, right)
     if count <= 0:
         return ("#23234a", "#161634", "#0e0e24")
     r = count / max(max_c, 1)
@@ -186,96 +174,48 @@ def esc(text):
     )
 
 
-def pixel_icon(kind, x, y):
-    """Crisp 10x10 rectilinear bitmap-style icons inspired by hermesagent.com."""
+def pixel_icon(kind, x, y, s=1.2):
     c = "#6c7bff"
     hi = "#f2f2f2"
     if kind == "clock":
-        return (
-            f'<g transform="translate({x},{y})">'
+        body = (
             f'<rect x="2" y="1" width="6" height="1" fill="{c}"/><rect x="2" y="8" width="6" height="1" fill="{c}"/>'
             f'<rect x="1" y="2" width="1" height="6" fill="{c}"/><rect x="8" y="2" width="1" height="6" fill="{c}"/>'
             f'<rect x="4" y="3" width="1.2" height="2.6" fill="{hi}"/><rect x="4" y="5" width="2.8" height="1.2" fill="{hi}"/>'
-            f'</g>'
         )
-    if kind == "users":
-        return (
-            f'<g transform="translate({x},{y})">'
+    elif kind == "users":
+        body = (
             f'<rect x="2" y="1" width="3.5" height="3.2" fill="{c}"/>'
             f'<rect x="1" y="5.5" width="5.5" height="3.2" fill="{hi}"/>'
             f'<rect x="6.6" y="2.2" width="2.4" height="2.4" fill="{c}"/>'
             f'<rect x="7" y="5.8" width="2.5" height="2.5" fill="{c}"/>'
-            f'</g>'
         )
-    if kind == "repo":
-        return (
-            f'<g transform="translate({x},{y})">'
-            f'<rect x="1.5" y="1" width="7" height="8" fill="none" stroke="{c}" stroke-width="1.1"/>'
-            f'<rect x="3.2" y="3" width="3.6" height="1.2" fill="{hi}"/>'
-            f'<rect x="3.2" y="5.3" width="2.6" height="1.2" fill="{c}"/>'
-            f'</g>'
-        )
-    if kind == "db":
-        return (
-            f'<g transform="translate({x},{y})">'
+    elif kind == "db":
+        body = (
             f'<rect x="1.5" y="1.5" width="7" height="1.8" fill="{hi}"/>'
             f'<rect x="1.5" y="4.3" width="7" height="1.8" fill="{c}"/>'
             f'<rect x="1.5" y="7.1" width="7" height="1.8" fill="#0000f2"/>'
-            f'</g>'
         )
-    if kind == "commit":
-        return (
-            f'<g transform="translate({x},{y})">'
-            f'<rect x="0.5" y="4.3" width="9" height="1.4" fill="{c}"/>'
-            f'<rect x="3.1" y="3.1" width="3.8" height="3.8" fill="{hi}"/>'
-            f'<rect x="4.1" y="4.1" width="1.8" height="1.8" fill="#0000f2"/>'
-            f'</g>'
-        )
-    if kind == "oss":
-        return (
-            f'<g transform="translate({x},{y})">'
+    elif kind == "oss":
+        body = (
             f'<rect x="1" y="1" width="8" height="8" fill="#0000f2"/>'
             f'<rect x="2.6" y="5" width="1.6" height="1.6" fill="{hi}"/>'
             f'<rect x="4.2" y="6.2" width="1.6" height="1.2" fill="{hi}"/>'
             f'<rect x="5.8" y="3.6" width="1.6" height="2.6" fill="{hi}"/>'
-            f'</g>'
         )
-    if kind == "star":
-        return (
-            f'<g transform="translate({x},{y})">'
+    elif kind == "star":
+        body = (
             f'<rect x="4.2" y="1" width="1.6" height="8" fill="{c}"/>'
             f'<rect x="1" y="4.2" width="8" height="1.6" fill="{c}"/>'
             f'<rect x="2.6" y="2.6" width="4.8" height="4.8" fill="{hi}"/>'
             f'<rect x="3.8" y="3.8" width="2.4" height="2.4" fill="#0000f2"/>'
-            f'</g>'
         )
-    if kind == "pr":
-        return (
-            f'<g transform="translate({x},{y})">'
-            f'<rect x="1.5" y="1.2" width="2.2" height="2.2" fill="{hi}"/>'
-            f'<rect x="1.5" y="6.6" width="2.2" height="2.2" fill="{c}"/>'
-            f'<rect x="2.1" y="3.4" width="1" height="3.2" fill="{c}"/>'
-            f'<rect x="6.5" y="6.6" width="2.2" height="2.2" fill="{hi}"/>'
-            f'<rect x="6.5" y="2.5" width="1.2" height="4.1" fill="{c}"/>'
-            f'<rect x="4" y="1.8" width="3.7" height="1.1" fill="{c}"/>'
-            f'</g>'
-        )
-    if kind == "issue":
-        return (
-            f'<g transform="translate({x},{y})">'
+    else:
+        body = (
             f'<rect x="1.2" y="1.2" width="7.6" height="7.6" fill="none" stroke="{c}" stroke-width="1.2"/>'
             f'<rect x="4" y="4" width="2" height="2" fill="{hi}"/>'
-            f'</g>'
         )
-    # streak lightning pixel bolt
-    return (
-        f'<g transform="translate({x},{y})">'
-        f'<rect x="4.5" y="0.8" width="3" height="2" fill="{hi}"/>'
-        f'<rect x="2.2" y="2.8" width="5.2" height="2" fill="#0000f2"/>'
-        f'<rect x="3.5" y="4.8" width="4.2" height="1.8" fill="{hi}"/>'
-        f'<rect x="2.2" y="6.6" width="3" height="2.4" fill="{c}"/>'
-        f'</g>'
-    )
+    return f'<g transform="translate({x},{y}) scale({s})">{body}</g>'
 
 
 def build_css(oswald_b64, mona_b64):
@@ -295,34 +235,84 @@ def build_css(oswald_b64, mona_b64):
   text {{ font-family: 'MonaH', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }}
   .disp {{ font-family: 'OswaldH', 'Arial Narrow', Impact, sans-serif; letter-spacing: -0.02em; }}
   .mono {{ font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; }}
-  .eyebrow {{ font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; font-size: 8.2px; font-weight: 600; fill: #8f9bff; letter-spacing: 0.11em; }}
-  .sec-disp {{ font-family: 'OswaldH', 'Arial Narrow', sans-serif; font-size: 19px; font-weight: 300; fill: #f2f2f2; letter-spacing: -0.015em; }}
-  .tag-cap {{ font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; font-size: 7.6px; font-weight: 600; fill: #8f9bff; letter-spacing: 0.10em; }}
-  .stat {{ font-size: 10.3px; fill: #e6e6f5; font-weight: 400; }}
-  .body {{ font-size: 9.8px; fill: #d8d8ec; font-weight: 400; }}
-  .muted {{ font-size: 9.0px; fill: #9e9eb8; }}
-  .axis {{ font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; font-size: 7.5px; fill: #77779e; }}
-  .val {{ font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; font-size: 7.0px; fill: #c6cbff; font-weight: 600; }}
+  .eyebrow {{ font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; font-size: 10.5px; font-weight: 600; fill: #8f9bff; letter-spacing: 0.12em; }}
+  .sec-disp {{ font-family: 'OswaldH', 'Arial Narrow', sans-serif; font-size: 28px; font-weight: 300; fill: #f2f2f2; letter-spacing: -0.015em; }}
+  .tag-cap {{ font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; font-size: 9.8px; font-weight: 600; fill: #8f9bff; letter-spacing: 0.11em; }}
+  .body {{ font-size: 13.5px; fill: #d8d8ec; font-weight: 400; }}
+  .muted {{ font-size: 11.5px; fill: #9e9eb8; }}
+  .axis {{ font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; font-size: 9.5px; fill: #7c7ca6; }}
+  .val {{ font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; font-size: 9.2px; fill: #c6cbff; font-weight: 600; }}
 """
 
 
-def plate_block(img_b64, tag_label):
-    """Bespoke duotone Klein-blue engraving header plate with cyan/magenta RGB edge shimmer."""
+SHARED_DEFS = """
+  <filter id="grain">
+    <feTurbulence type="fractalNoise" baseFrequency="0.80" numOctaves="2" stitchTiles="stitch"/>
+    <feColorMatrix type="saturate" values="0"/>
+  </filter>
+  <linearGradient id="cobaltV" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#f2f2f2"/>
+    <stop offset="32%" stop-color="#6c7bff"/>
+    <stop offset="100%" stop-color="#0000f2"/>
+  </linearGradient>
+  <linearGradient id="cobaltH" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#0000c2"/>
+    <stop offset="68%" stop-color="#1428ff"/>
+    <stop offset="100%" stop-color="#f2f2f2"/>
+  </linearGradient>
+  <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f2f2f2"/>
+    <stop offset="45%" stop-color="#6c7bff"/>
+    <stop offset="100%" stop-color="#0000f2"/>
+  </linearGradient>
+  <linearGradient id="headerBar" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#0000f2"/>
+    <stop offset="50%" stop-color="#1428ff"/>
+    <stop offset="100%" stop-color="#0000f2"/>
+  </linearGradient>
+"""
+
+
+def svg_shell(height, css, inner, watermark=None, wm_size=120, wm_y=None):
+    wm = ""
+    if watermark:
+        yy = wm_y if wm_y is not None else height - 38
+        wm = f'<text x="{W / 2:.0f}" y="{yy}" text-anchor="middle" class="disp" font-size="{wm_size}" font-weight="500" fill="#f2f2f2" opacity="0.030" letter-spacing="0.03em">{esc(watermark)}</text>'
+    return "\n".join([
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{height}" viewBox="0 0 {W} {height}">',
+        f"<style>{css}</style>",
+        f"<defs>{SHARED_DEFS}</defs>",
+        f'<rect x="0" y="0" width="{W}" height="{height}" fill="#19192f"/>',
+        f'<rect x="3" y="3" width="{W - 6}" height="{height - 6}" filter="url(#grain)" opacity="0.042"/>',
+        wm,
+        f'<rect x="1.5" y="1.5" width="{W - 3}" height="{height - 3}" fill="none" stroke="#0000f2" stroke-width="3"/>',
+        inner,
+        "</svg>",
+    ])
+
+
+def plate_block(img_b64, tag_label, x=24, y=20, w=852, h=184):
+    chip_w = len(tag_label) * 6.5 + 24
     return f"""
-      <!-- Chromatic aberration fringe lines (Hermes aesthetic) -->
-      <rect x="20.5" y="16.5" width="437" height="97" fill="none" stroke="#00f0ff" stroke-opacity="0.55" stroke-width="1"/>
-      <rect x="23.5" y="19.5" width="437" height="97" fill="none" stroke="#ff3df0" stroke-opacity="0.45" stroke-width="1"/>
-      <image href="data:image/jpeg;base64,{img_b64}" x="22" y="18" width="436" height="96" preserveAspectRatio="xMidYMid slice"/>
-      <!-- Subtle dark bottom vignette for tag legibility -->
-      <rect x="22" y="18" width="436" height="96" fill="none" stroke="#0000f2" stroke-width="1.2"/>
-      <!-- Crisp sharp-cornered cobalt tag chip -->
-      <rect x="22" y="96" width="{len(tag_label) * 5.3 + 16:.1f}" height="18" fill="#0000f2"/>
-      <text x="30" y="108" fill="#ffffff" font-size="7.6" font-weight="600" class="mono" letter-spacing="0.08em">{esc(tag_label)}</text>
+      <rect x="{x - 1.5}" y="{y - 1.5}" width="{w + 1}" height="{h + 1}" fill="none" stroke="#00f0ff" stroke-opacity="0.55" stroke-width="1.2"/>
+      <rect x="{x + 1.5}" y="{y + 1.5}" width="{w + 1}" height="{h + 1}" fill="none" stroke="#ff3df0" stroke-opacity="0.45" stroke-width="1.2"/>
+      <image href="data:image/jpeg;base64,{img_b64}" x="{x}" y="{y}" width="{w}" height="{h}" preserveAspectRatio="xMidYMid slice"/>
+      <rect x="{x}" y="{y}" width="{w}" height="{h}" fill="none" stroke="#0000f2" stroke-width="1.4"/>
+      <rect x="{x}" y="{y + h - 24}" width="{chip_w:.1f}" height="24" fill="#0000f2"/>
+      <text x="{x + 12}" y="{y + h - 8.5}" fill="#ffffff" font-size="9.5" font-weight="600" class="mono" letter-spacing="0.08em">{esc(tag_label)}</text>
     """
 
 
 def dotted_divider(y):
-    return f'<line x1="22" y1="{y}" x2="458" y2="{y}" stroke="#0000f2" stroke-opacity="0.75" stroke-width="1" stroke-dasharray="1.5 3.5"/>'
+    return f'<line x1="24" y1="{y}" x2="{W - 24}" y2="{y}" stroke="#0000f2" stroke-opacity="0.75" stroke-width="1.2" stroke-dasharray="2 4"/>'
+
+
+def write_and_validate(out_dir, filename, content):
+    path = os.path.join(out_dir, filename)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(content)
+    ET.parse(path)
+    print(f" - {path} ({len(content)} bytes)")
 
 
 def build_svgs(user, events, scores, out_dir):
@@ -346,6 +336,7 @@ def build_svgs(user, events, scores, out_dir):
     cc = user["contributionsCollection"]
     cal = cc["contributionCalendar"]
     total_contrib = cal["totalContributions"]
+    total_commits = cc["totalCommitContributions"]
     prs = cc["totalPullRequestContributions"]
     issues = cc["totalIssueContributions"]
     all_days = [d for w in cal["weeks"] for d in w["contributionDays"]]
@@ -384,161 +375,304 @@ def build_svgs(user, events, scores, out_dir):
     days_data = [(d, day_counts[d]) for d in days_order]
     last_12 = [d["contributionCount"] for d in all_days[-12:]]
 
-    shared_defs = """
-      <filter id="grain">
-        <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="2" stitchTiles="stitch"/>
-        <feColorMatrix type="saturate" values="0"/>
-      </filter>
-      <linearGradient id="cobaltV" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#f2f2f2"/>
-        <stop offset="32%" stop-color="#6c7bff"/>
-        <stop offset="100%" stop-color="#0000f2"/>
-      </linearGradient>
-      <linearGradient id="cobaltH" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0%" stop-color="#0000c2"/>
-        <stop offset="68%" stop-color="#1428ff"/>
-        <stop offset="100%" stop-color="#f2f2f2"/>
-      </linearGradient>
-      <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#f2f2f2"/>
-        <stop offset="45%" stop-color="#6c7bff"/>
-        <stop offset="100%" stop-color="#0000f2"/>
-      </linearGradient>
-      <linearGradient id="headerBar" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0%" stop-color="#0000f2"/>
-        <stop offset="50%" stop-color="#1428ff"/>
-        <stop offset="100%" stop-color="#0000f2"/>
-      </linearGradient>
-    """
+    print("Generated & XML-validated:")
 
     # ==========================================================================
-    # LEFT SVG (480 x 940): Plate + Identity + Overview + Habits + Tech Stack
+    # CHAPTER 1: telemetry-hero.svg (900 x 460)
     # ==========================================================================
-    left = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{SVG_W}" height="{SVG_H}" viewBox="0 0 {SVG_W} {SVG_H}">',
-        f"<style>{css}</style>",
-        f"<defs>{shared_defs}</defs>",
-        # Deep indigo-obsidian canvas + fine grain + bold cobalt 3px sharp outer frame
-        f'<rect x="0" y="0" width="{SVG_W}" height="{SVG_H}" fill="#19192f"/>',
-        f'<rect x="3" y="3" width="{SVG_W - 6}" height="{SVG_H - 6}" filter="url(#grain)" opacity="0.045"/>',
-        # Giant low-opacity watermark behind bottom section
-        '<text x="240" y="906" text-anchor="middle" class="disp" font-size="112" font-weight="500" fill="#f2f2f2" opacity="0.032" letter-spacing="0.02em">RITURAJ</text>',
-        f'<rect x="1.5" y="1.5" width="{SVG_W - 3}" height="{SVG_H - 3}" fill="none" stroke="#0000f2" stroke-width="3"/>',
-    ]
-
-    # Top woodcut plate
-    left.append(plate_block(plate_left_b64, "// 00 · RITURAJ THAKUR · @RITURAJTHAKUR1"))
-
-    # --- #01 IDENTITY ---
-    left.append('<text x="22" y="137" class="eyebrow">#01 IDENTITY</text>')
     max_12 = max(last_12) if last_12 else 1
-    left.append('<text x="307" y="137" text-anchor="end" class="axis">12D</text>')
-    left.append('<g transform="translate(314, 129)">')
+    spark = []
     for i, cnt in enumerate(last_12):
         col = cobalt_level(cnt, max_12)
-        left.append(f'<rect x="{i * 12}" y="0" width="9" height="9" fill="{col}" stroke="#2c2c66" stroke-width="0.6"/>')
-    left.append("</g>")
+        spark.append(f'<rect x="{i * 15}" y="0" width="12" height="12" fill="{col}" stroke="#2c2c66" stroke-width="0.8"/>')
 
-    left.append("""
-      <text x="22" y="168" class="disp" font-size="26" font-weight="300" fill="#f2f2f2">Rituraj Thakur</text>
-      <rect x="308" y="149" width="150" height="20" fill="url(#headerBar)"/>
-      <text x="383" y="162" text-anchor="middle" fill="#ffffff" font-size="7.5" font-weight="600" class="mono" letter-spacing="0.09em">OPEN TO INTERNSHIPS</text>
+    hero_inner = f"""
+      {plate_block(plate_left_b64, "// 00 · RITURAJ THAKUR · @RITURAJTHAKUR1", x=24, y=20, w=852, h=184)}
+      <text x="24" y="232" class="eyebrow">#01 IDENTITY</text>
+      <text x="684" y="232" text-anchor="end" class="axis">LAST 12 DAYS</text>
+      <g transform="translate(696, 221)">{"".join(spark)}</g>
 
-      <!-- Sharp 0px About & Contact Box -->
-      <rect x="22" y="179" width="436" height="93" fill="#121226" stroke="#2c2c66" stroke-width="1"/>
-      <rect x="22" y="179" width="3" height="93" fill="#0000f2"/>
-      <text x="36" y="200" class="body">2nd-year B.Tech AIML student in Mumbai · Tools &amp; Automation @ 4CE</text>
-      <text x="36" y="217" class="body">Building end-to-end ML pipelines, agentic workflows &amp; WebGL tools</text>
-      <text x="36" y="234" class="body">1st Place College SIH · OSS contributor (OpenFoodFacts, Panel)</text>
-      <line x1="36" y1="246" x2="444" y2="246" stroke="#2c2c66" stroke-width="0.8"/>
-      <text x="240" y="261" text-anchor="middle" fill="#9e9eb8" font-size="7.7" class="mono">riturajthakur.me · in/rituraj-thakur · x.com/vvv_cube0 · riturajthakur451@gmail.com</text>
-    """)
+      <text x="24" y="278" class="disp" font-size="42" font-weight="300" fill="#f2f2f2">Rituraj Thakur</text>
+      <rect x="614" y="248" width="262" height="30" fill="url(#headerBar)"/>
+      <text x="745" y="267" text-anchor="middle" fill="#ffffff" font-size="10.2" font-weight="600" class="mono" letter-spacing="0.09em">OPEN TO AI/ML &amp; SWE INTERNSHIPS</text>
 
-    # --- #02 OVERVIEW ---
-    left.append(dotted_divider(286))
-    left.append('<text x="22" y="306" class="eyebrow">#02 OVERVIEW</text>')
-    left_stats = [
-        ("Joined GitHub " + joined_str, "clock"),
-        (f"Followed by {followers} users", "users"),
-        (f"{non_fork_count} Repositories (original)", "repo"),
-        (f"{disk_mb} MB used across repos", "db"),
-        (f"{total_contrib} contributions (past year)", "commit"),
+      <rect x="24" y="296" width="852" height="138" fill="#121226" stroke="#2c2c66" stroke-width="1.2"/>
+      <rect x="24" y="296" width="4" height="138" fill="#0000f2"/>
+      <text x="48" y="328" class="body">2nd-year B.Tech AIML student based in Mumbai, India  ·  Tools &amp; Automation team member @ 4CE</text>
+      <text x="48" y="354" class="body">Building end-to-end ML pipelines, catalog-grounded agentic workflows &amp; interactive WebGL interfaces</text>
+      <text x="48" y="380" class="body">1st Place at college-level Smart India Hackathon (SIH)  ·  OSS contributor (OpenFoodFacts, HoloViz Panel, WikiEdu)</text>
+      <line x1="48" y1="397" x2="854" y2="397" stroke="#2c2c66" stroke-width="0.9"/>
+      <text x="450" y="418" text-anchor="middle" fill="#9e9eb8" font-size="10.8" class="mono">riturajthakur.me  ·  linkedin.com/in/rituraj-thakur  ·  x.com/vvv_cube0  ·  riturajthakur451@gmail.com</text>
+    """
+    write_and_validate(out_dir, "telemetry-hero.svg", svg_shell(460, css, hero_inner))
+
+    # ==========================================================================
+    # CHAPTER 2: telemetry-activity.svg (900 x 640)
+    # ==========================================================================
+    kpis = [
+        (str(non_fork_count), "ORIGINAL REPOS", "NON-FORK PUBLIC"),
+        (str(total_contrib), "CONTRIBUTIONS", "PAST 12 MONTHS"),
+        (f"{streak} DAYS", "CURRENT STREAK", "ACTIVE DAILY"),
+        (str(prs), "PULL REQUESTS", "MERGED & OPENED"),
     ]
-    right_stats = [
-        ("Contributed to 5+ OSS repos", "oss"),
-        (f"{stars} Stargazers", "star"),
-        (f"{prs} Pull Requests", "pr"),
-        (f"{issues} Issues opened", "issue"),
-        (f"{streak}-day current streak", "streak"),
+    kpi_parts = []
+    for i, (num, lbl, sub) in enumerate(kpis):
+        kx = 24 + i * (201 + 16)
+        kpi_parts.append(f'<rect x="{kx}" y="46" width="201" height="86" fill="#121226" stroke="#2c2c66" stroke-width="1"/>')
+        kpi_parts.append(f'<rect x="{kx}" y="46" width="201" height="3.5" fill="#0000f2"/>')
+        kpi_parts.append(f'<text x="{kx + 18}" y="86" class="disp" font-size="34" font-weight="400" fill="#f2f2f2">{esc(num)}</text>')
+        kpi_parts.append(f'<text x="{kx + 18}" y="106" class="tag-cap">{esc(lbl)}</text>')
+        kpi_parts.append(f'<text x="{kx + 18}" y="121" class="axis">{esc(sub)}</text>')
+
+    secondary_left = [
+        ("Joined GitHub " + joined_str, "clock", 42, 169),
+        (f"Followed by {followers} users", "users", 322, 169),
+        (f"{disk_mb} MB used across repos", "db", 602, 169),
+        ("Contributed to 5+ OSS repos", "oss", 42, 193),
+        (f"{stars} Stargazers earned", "star", 322, 193),
+        (f"{issues} Issues opened", "issue", 602, 193),
     ]
-    y0 = 329
-    for i, (label, icon) in enumerate(left_stats):
-        yy = y0 + i * 20
-        left.append(pixel_icon(icon, 23, yy - 8.5))
-        left.append(f'<text x="41" y="{yy}" class="stat">{esc(label)}</text>')
-    for i, (label, icon) in enumerate(right_stats):
-        yy = y0 + i * 20
-        left.append(pixel_icon(icon, 250, yy - 8.5))
-        left.append(f'<text x="268" y="{yy}" class="stat">{esc(label)}</text>')
+    sec_parts = ['<rect x="24" y="146" width="852" height="60" fill="#121226" stroke="#2c2c66" stroke-width="0.9"/>']
+    for label, icon, sx, sy in secondary_left:
+        sec_parts.append(pixel_icon(icon, sx, sy - 10, s=1.2))
+        sec_parts.append(f'<text x="{sx + 20}" y="{sy}" fill="#e6e6f5" font-size="12.2">{esc(label)}</text>')
 
-    # --- #03 CODING HABITS ---
-    left.append(dotted_divider(424))
-    left.append('<text x="22" y="444" class="eyebrow">#03 CODING HABITS</text>')
-    left.append('<text x="458" y="444" text-anchor="end" class="axis">IST · UTC+05:30</text>')
-    left.append('<text x="22" y="469" class="sec-disp">Activity &amp; Rhythm</text>')
-
+    # 24-hour IST vertical bar chart
     max_h = max(hours_data) or 1
-    chart_x = 26
-    chart_y_bottom = 558
-    chart_max_h = 68
-    bar_w = 11.6
-    bar_gap = 6.4
-    left.append(f'<line x1="22" y1="{chart_y_bottom}" x2="458" y2="{chart_y_bottom}" stroke="#2c2c66" stroke-width="1"/>')
+    hx0 = 30
+    hy_bottom = 424
+    h_max = 112
+    hb_w = 24
+    hb_gap = 11.4
+    hour_bars = [f'<line x1="24" y1="{hy_bottom}" x2="876" y2="{hy_bottom}" stroke="#2c2c66" stroke-width="1.2"/>']
     for h, val in enumerate(hours_data):
-        x = chart_x + h * (bar_w + bar_gap)
-        bh = 3 if val == 0 else max(6, round((val / max_h) * chart_max_h))
-        y = chart_y_bottom - bh
+        x = hx0 + h * (hb_w + hb_gap)
+        bh = 4 if val == 0 else max(8, round((val / max_h) * h_max))
+        y = hy_bottom - bh
         fill = "#121226" if val == 0 else "url(#cobaltV)"
-        left.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{bar_w}" height="{bh}" fill="{fill}"/>')
-        if val >= 6:
-            left.append(f'<text x="{x + bar_w / 2:.1f}" y="{y - 4:.1f}" text-anchor="middle" class="val">{val}</text>')
-        left.append(f'<text x="{x + bar_w / 2:.1f}" y="{chart_y_bottom + 12}" text-anchor="middle" class="axis">{h:02d}</text>')
+        hour_bars.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{hb_w}" height="{bh}" fill="{fill}"/>')
+        if val >= 3:
+            hour_bars.append(f'<text x="{x + hb_w / 2:.1f}" y="{y - 5:.1f}" text-anchor="middle" class="val">{val}</text>')
+        hour_bars.append(f'<text x="{x + hb_w / 2:.1f}" y="{hy_bottom + 15}" text-anchor="middle" class="axis">{h:02d}</text>')
 
-    # Subcharts: BY DAY & RECENT FOCUS
-    left.append('<text x="24" y="597" class="tag-cap">BY DAY</text>')
+    # Weekday vertical bars
     max_d = max(v for _, v in days_data) or 1
-    dx0 = 26
-    dy_bottom = 678
-    d_max_h = 56
-    d_w = 17.5
-    d_gap = 10.5
-    left.append(f'<line x1="22" y1="{dy_bottom}" x2="218" y2="{dy_bottom}" stroke="#2c2c66" stroke-width="1"/>')
+    dx0 = 30
+    dy_bottom = 598
+    d_max = 84
+    dw = 38
+    dgap = 20
+    day_bars = [f'<line x1="24" y1="{dy_bottom}" x2="430" y2="{dy_bottom}" stroke="#2c2c66" stroke-width="1.2"/>']
     for i, (label, val) in enumerate(days_data):
-        x = dx0 + i * (d_w + d_gap)
-        bh = 3 if val == 0 else max(7, round((val / max_d) * d_max_h))
+        x = dx0 + i * (dw + dgap)
+        bh = 4 if val == 0 else max(9, round((val / max_d) * d_max))
         y = dy_bottom - bh
-        left.append(f'<rect x="{x:.1f}" y="{y}" width="{d_w}" height="{bh}" fill="url(#cobaltV)"/>')
-        left.append(f'<text x="{x + d_w / 2:.1f}" y="{y - 4}" text-anchor="middle" class="val">{val}</text>')
-        left.append(f'<text x="{x + d_w / 2:.1f}" y="{dy_bottom + 12}" text-anchor="middle" class="axis">{label}</text>')
+        day_bars.append(f'<rect x="{x}" y="{y}" width="{dw}" height="{bh}" fill="url(#cobaltV)"/>')
+        day_bars.append(f'<text x="{x + dw / 2}" y="{y - 5}" text-anchor="middle" class="val">{val}</text>')
+        day_bars.append(f'<text x="{x + dw / 2}" y="{dy_bottom + 16}" text-anchor="middle" class="axis">{label.upper()}</text>')
 
-    left.append('<text x="246" y="597" class="tag-cap">RECENT FOCUS</text>')
-    ly0 = 619
+    # Recent language focus bars
+    focus_bars = []
     for i, (lname, pct, _) in enumerate(top_langs[:4]):
-        yy = ly0 + i * 20
+        yy = 514 + i * 28
         short = "Jupyter" if lname == "Jupyter Notebook" else lname
-        bar_track_x = 304
-        bar_track_w = 114
-        fill_w = max(4, round((pct / 100.0) * bar_track_w))
-        left.append(f'<text x="296" y="{yy + 3}" text-anchor="end" class="muted">{esc(short)}</text>')
-        left.append(f'<rect x="{bar_track_x}" y="{yy - 4}" width="{bar_track_w}" height="7" fill="#121226" stroke="#2c2c66" stroke-width="0.7"/>')
-        left.append(f'<rect x="{bar_track_x}" y="{yy - 4}" width="{fill_w}" height="7" fill="url(#cobaltH)"/>')
-        left.append(f'<text x="{bar_track_x + bar_track_w + 6}" y="{yy + 3}" class="val">{pct:.1f}%</text>')
+        track_x = 562
+        track_w = 252
+        fill_w = max(8, round((pct / 100.0) * track_w))
+        focus_bars.append(f'<text x="550" y="{yy + 4}" text-anchor="end" fill="#e6e6f5" font-size="12">{esc(short)}</text>')
+        focus_bars.append(f'<rect x="{track_x}" y="{yy - 7}" width="{track_w}" height="12" fill="#121226" stroke="#2c2c66" stroke-width="0.9"/>')
+        focus_bars.append(f'<rect x="{track_x}" y="{yy - 7}" width="{fill_w}" height="12" fill="url(#cobaltH)"/>')
+        focus_bars.append(f'<text x="{track_x + track_w + 10}" y="{yy + 4}" class="val" font-size="10.5">{pct:.1f}%</text>')
 
-    # --- #04 TECH STACK ---
-    left.append(dotted_divider(712))
-    left.append('<text x="22" y="732" class="eyebrow">#04 TECH STACK</text>')
-    left.append('<text x="22" y="757" class="sec-disp">Tools &amp; Stack</text>')
+    activity_inner = f"""
+      <text x="24" y="32" class="eyebrow">#02 OVERVIEW</text>
+      <text x="876" y="32" text-anchor="end" class="axis">LIVE ACCOUNT METRICS</text>
+      {"".join(kpi_parts)}
+      {"".join(sec_parts)}
+      {dotted_divider(224)}
+      <text x="24" y="250" class="eyebrow">#03 CODING HABITS</text>
+      <text x="876" y="250" text-anchor="end" class="axis">IST · UTC+05:30</text>
+      <text x="24" y="284" class="sec-disp">Activity &amp; Rhythm</text>
+      <text x="876" y="284" text-anchor="end" class="muted">Hourly distribution from recent public events</text>
+      {"".join(hour_bars)}
+      <text x="24" y="482" class="tag-cap">COMMIT ACTIVITY BY DAY</text>
+      {"".join(day_bars)}
+      <text x="470" y="482" class="tag-cap">RECENT LANGUAGE FOCUS</text>
+      {"".join(focus_bars)}
+    """
+    write_and_validate(out_dir, "telemetry-activity.svg", svg_shell(640, css, activity_inner))
 
+    # ==========================================================================
+    # CHAPTER 3: telemetry-calendar.svg (900 x 680)
+    # ==========================================================================
+    ring_r = 42
+    circumference = 2 * math.pi * ring_r
+    gauges = []
+    for i, (label, val) in enumerate(scores):
+        cx = 132 + i * 212
+        cy = 326
+        offset = circumference * (1 - val / 100.0)
+        gauges.append(f'<circle cx="{cx}" cy="{cy}" r="{ring_r}" fill="#121226" stroke="#2c2c66" stroke-width="5.5"/>')
+        gauges.append(
+            f'<circle cx="{cx}" cy="{cy}" r="{ring_r}" fill="none" stroke="url(#gaugeGrad)" stroke-width="6" '
+            f'stroke-dasharray="{circumference:.2f}" stroke-dashoffset="{offset:.2f}" '
+            f'transform="rotate(-90 {cx} {cy})"/>'
+        )
+        gauges.append(f'<text x="{cx}" y="{cy + 10}" text-anchor="middle" class="disp" font-size="30" font-weight="400" fill="#f2f2f2">{val}</text>')
+        gauges.append(f'<text x="{cx}" y="{cy + 62}" text-anchor="middle" class="axis" font-size="10" letter-spacing="0.08em">{esc(label)}</text>')
+
+    # 26-week 3D Cobalt & White Isometric Prism City
+    weeks_26 = cal["weeks"][-26:]
+    max_c = max(d["contributionCount"] for w in weeks_26 for d in w["contributionDays"]) or 1
+    tile_x = 13.0
+    tile_y = 3.6
+    origin_x = 148.0
+    origin_y = 468.0
+    iso_elems = []
+    for w_idx, week in enumerate(weeks_26):
+        for d_idx, day in enumerate(week["contributionDays"]):
+            cnt = day["contributionCount"]
+            h = 3.5 if cnt == 0 else min(34.0, 7.0 + (cnt / max_c) * 27.0)
+            cx = origin_x + (w_idx - d_idx) * tile_x
+            cy = origin_y + (w_idx + d_idx) * tile_y
+            top_col, left_col, right_col = iso_cobalt_colors(cnt, max_c)
+            tx, ty = cx, cy - h
+            top_pts = f"{tx:.1f},{ty - tile_y:.1f} {tx + tile_x:.1f},{ty:.1f} {tx:.1f},{ty + tile_y:.1f} {tx - tile_x:.1f},{ty:.1f}"
+            left_pts = f"{tx - tile_x:.1f},{ty:.1f} {tx:.1f},{ty + tile_y:.1f} {cx:.1f},{cy + tile_y:.1f} {cx - tile_x:.1f},{cy:.1f}"
+            right_pts = f"{tx + tile_x:.1f},{ty:.1f} {tx:.1f},{ty + tile_y:.1f} {cx:.1f},{cy + tile_y:.1f} {cx + tile_x:.1f},{cy:.1f}"
+            iso_elems.append(f'<polygon points="{left_pts}" fill="{left_col}" stroke="#19192f" stroke-width="0.4"/>')
+            iso_elems.append(f'<polygon points="{right_pts}" fill="{right_col}" stroke="#19192f" stroke-width="0.4"/>')
+            iso_elems.append(f'<polygon points="{top_pts}" fill="{top_col}" stroke="#19192f" stroke-width="0.4"/>')
+
+    recent_26_total = sum(d["contributionCount"] for w in weeks_26 for d in w["contributionDays"])
+
+    # Most used languages stacked bar & legend
+    bar_x, bar_y, bar_total_w, bar_h = 24, 606, 852, 14
+    cx_bar = bar_x
+    lang_segs = []
+    for i, (_, pct, lcol) in enumerate(top_langs):
+        seg_w = (bar_total_w - (cx_bar - bar_x)) if i == len(top_langs) - 1 else (pct / 100.0) * bar_total_w
+        lang_segs.append(f'<rect x="{cx_bar:.2f}" y="{bar_y}" width="{max(2, seg_w):.2f}" height="{bar_h}" fill="{lcol}"/>')
+        cx_bar += seg_w
+    lang_segs.append(f'<rect x="{bar_x}" y="{bar_y}" width="{bar_total_w}" height="{bar_h}" fill="none" stroke="#2c2c66" stroke-width="1"/>')
+
+    legend_x_step = 852 / max(len(top_langs), 1)
+    lang_legend = []
+    for i, (lname, pct, lcol) in enumerate(top_langs):
+        lx = 24 + i * legend_x_step
+        short = "Jupyter" if lname == "Jupyter Notebook" else lname
+        lang_legend.append(f'<rect x="{lx:.1f}" y="636" width="8" height="8" fill="{lcol}"/>')
+        lang_legend.append(f'<text x="{lx + 13:.1f}" y="644" fill="#c9c9e2" font-size="11">{esc(short)} <tspan fill="#f2f2f2" class="mono" font-weight="600">{pct:.1f}%</tspan></text>')
+
+    calendar_inner = f"""
+      {plate_block(plate_right_b64, "// 01 · TELEMETRY · PERFORMANCE & CALENDAR", x=24, y=20, w=852, h=180)}
+      <text x="24" y="228" class="eyebrow">#04 PAGESPEED INSIGHTS</text>
+      <text x="876" y="228" text-anchor="end" class="axis">https://www.riturajthakur.me/</text>
+      <text x="24" y="261" class="sec-disp">Site Performance</text>
+      {"".join(gauges)}
+      {dotted_divider(406)}
+      <text x="24" y="429" class="eyebrow">#05 CONTRIBUTIONS &amp; LANGUAGES</text>
+      <text x="876" y="429" text-anchor="end" class="axis">26-WEEK ISOMETRIC SNAPSHOT</text>
+      <text x="24" y="460" class="sec-disp" font-size="26">3D Isometric Calendar</text>
+      <g transform="translate(0, -10)">{"".join(iso_elems)}</g>
+
+      <g transform="translate(612, 444)">
+        <rect x="0" y="0" width="264" height="142" fill="#121226" stroke="#0000f2" stroke-width="1.2"/>
+        <rect x="0" y="0" width="264" height="3.5" fill="#0000f2"/>
+        <text x="20" y="28" class="axis" letter-spacing="0.09em">CURRENT STREAK</text>
+        <text x="20" y="60" class="disp" font-size="32" font-weight="400" fill="#f2f2f2">{streak} DAYS</text>
+        <line x1="20" y1="74" x2="244" y2="74" stroke="#2c2c66" stroke-width="0.9"/>
+        <text x="20" y="96" class="axis" letter-spacing="0.09em">PAST 26 WEEKS</text>
+        <text x="20" y="114" class="mono" font-size="13.5" font-weight="600" fill="#8f9bff">{recent_26_total} <tspan fill="#9e9eb8" font-size="10.5" font-weight="400">CONTRIBS</tspan></text>
+        <text x="148" y="96" class="axis" letter-spacing="0.09em">COMMITS (1Y)</text>
+        <text x="148" y="114" class="mono" font-size="13.5" font-weight="600" fill="#f2f2f2">{total_commits}</text>
+      </g>
+
+      {"".join(lang_segs)}
+      {"".join(lang_legend)}
+      <text x="24" y="667" class="axis">// OFFICIAL REPOSITORY LANGUAGE BYTE DISTRIBUTION</text>
+    """
+    write_and_validate(out_dir, "telemetry-calendar.svg", svg_shell(680, css, calendar_inner))
+
+    # ==========================================================================
+    # CHAPTER 4: telemetry-work.svg (900 x 540)
+    # ==========================================================================
+    projects = [
+        ("MindMetric", "LIVE", True,
+         "Full-stack student mental health score estimator (0–10)",
+         "predicting from 12 lifestyle habits with a tuned",
+         "scikit-learn Random Forest pipeline, FastAPI & Next.js.",
+         "Python · scikit-learn · FastAPI · Next.js",
+         "mental-health-score-2-1zdy.onrender.com"),
+        ("4CE Workbench", "3D", False,
+         "Sovereign on-premise agentic AI workbench experience",
+         "featuring Next.js 15, Three.js, custom GLSL halftone",
+         "shaders, drag/flip physics & synthesized Web Audio.",
+         "Next.js 15 · TypeScript · Three.js · GLSL",
+         "github.com/riturajthakur1/4ce-dev"),
+        ("Bespoke India AI Trip Planner", "AI", False,
+         "Stateful travel planning agent built with LangGraph,",
+         "Instructor & Gemini — grounded strictly on a curated",
+         "non-generic India catalog with zero hallucinated stays.",
+         "Python · LangGraph · Gemini · Streamlit",
+         "github.com/riturajthakur1/ai-trip-planner"),
+        ("Lernova Attendsheets", "APP", False,
+         "Multi-role academic attendance & anti-proxy QR session",
+         "tracking for teachers, students & admins with device",
+         "approval, absence workflows & institutional analytics.",
+         "TypeScript · React · QR Sessions · Analytics",
+         "github.com/riturajthakur1/lernova-attendsheets"),
+    ]
+
+    proj_cards = []
+    cw, ch = 418, 162
+    for idx, (title, pill, is_feat, l1, l2, l3, tags, url_note) in enumerate(projects):
+        col = idx % 2
+        row = idx // 2
+        cx = 24 + col * (cw + 16)
+        cy = 84 + row * (ch + 16)
+        bcol = "#0000f2" if is_feat else "#2c2c66"
+        proj_cards.append(f'<rect x="{cx}" y="{cy}" width="{cw}" height="{ch}" fill="#121226" stroke="{bcol}" stroke-width="1.2"/>')
+        if is_feat:
+            proj_cards.append(f'<rect x="{cx}" y="{cy}" width="{cw}" height="3.5" fill="#0000f2"/>')
+        pw = 46 if len(pill) <= 3 else 52
+        pbg = "#0000f2" if is_feat else "#19192f"
+        pbdr = "#0000f2" if is_feat else "#6c7bff"
+        pfg = "#ffffff" if is_feat else "#8f9bff"
+        proj_cards.append(f'<text x="{cx + 20}" y="{cy + 31}" class="disp" font-size="22" font-weight="400" fill="#f2f2f2">{esc(title)}</text>')
+        proj_cards.append(f'<rect x="{cx + cw - pw - 16}" y="{cy + 14}" width="{pw}" height="20" fill="{pbg}" stroke="{pbdr}" stroke-width="1"/>')
+        proj_cards.append(f'<text x="{cx + cw - pw / 2 - 16:.1f}" y="{cy + 27.5}" text-anchor="middle" fill="{pfg}" font-size="9.2" font-weight="600" class="mono">{esc(pill)}</text>')
+        proj_cards.append(f'<text x="{cx + 20}" y="{cy + 60}" fill="#c6c6de" font-size="12.2">{esc(l1)}</text>')
+        proj_cards.append(f'<text x="{cx + 20}" y="{cy + 78}" fill="#c6c6de" font-size="12.2">{esc(l2)}</text>')
+        proj_cards.append(f'<text x="{cx + 20}" y="{cy + 96}" fill="#c6c6de" font-size="12.2">{esc(l3)}</text>')
+        proj_cards.append(f'<line x1="{cx + 20}" y1="{cy + 114}" x2="{cx + cw - 20}" y2="{cy + 114}" stroke="#2c2c66" stroke-width="0.8"/>')
+        proj_cards.append(f'<text x="{cx + 20}" y="{cy + 134}" fill="#8f9bff" font-size="10.4" class="mono">{esc(tags)}</text>')
+        proj_cards.append(f'<text x="{cx + 20}" y="{cy + 150}" fill="#7c7ca6" font-size="9.4" class="mono">{esc(url_note)}</text>')
+
+    also_built = [
+        ("Dental Clinic AI Call Agent", "n8n · Faster-Whisper · Vapi.ai", "Voice AI reception & automated calendar slot booking"),
+        ("Sarvam Coding Agents", "Astro · TypeScript · Tailwind", "Unofficial concept product & download page"),
+    ]
+    also_cards = []
+    for i, (title, stack, desc) in enumerate(also_built):
+        ax = 24 + i * (418 + 16)
+        also_cards.append(f'<rect x="{ax}" y="446" width="418" height="66" fill="#121226" stroke="#2c2c66" stroke-width="1"/>')
+        also_cards.append(f'<text x="{ax + 18}" y="470" class="disp" font-size="16" font-weight="400" fill="#f2f2f2">{esc(title)}</text>')
+        also_cards.append(f'<text x="{ax + 400}" y="469" text-anchor="end" fill="#8f9bff" font-size="9.2" class="mono">{esc(stack)}</text>')
+        also_cards.append(f'<text x="{ax + 18}" y="493" fill="#9e9eb8" font-size="11.2">{esc(desc)}</text>')
+
+    work_inner = f"""
+      <text x="24" y="32" class="eyebrow">#06 SELECTED WORK</text>
+      <text x="876" y="32" text-anchor="end" class="axis">04 FLAGSHIP · 02 ADDITIONAL</text>
+      <text x="24" y="66" class="sec-disp" font-size="30">Featured Builds</text>
+      {"".join(proj_cards)}
+      {"".join(also_cards)}
+    """
+    write_and_validate(out_dir, "telemetry-work.svg", svg_shell(540, css, work_inner))
+
+    # ==========================================================================
+    # CHAPTER 5: telemetry-stack.svg (900 x 540)
+    # ==========================================================================
     tech_groups = [
         ("AI / ML & DATA", [
             ("Python", "#6c7bff"),
@@ -554,237 +688,79 @@ def build_svgs(user, events, scores, out_dir):
             ("FastAPI", "#00f0ff"),
             ("Astro", "#ff3df0"),
             ("Three.js", "#8f9bff"),
-            ("Tailwind", "#38bdf8"),
+            ("Tailwind CSS", "#38bdf8"),
         ]),
         ("AUTOMATION & INFRA", [
             ("n8n", "#ff3df0"),
             ("MongoDB", "#6c7bff"),
             ("Git", "#f2f2f2"),
-            ("GH Actions", "#0000f2"),
+            ("GitHub Actions", "#0000f2"),
             ("Vercel", "#f2f2f2"),
             ("Render", "#00f0ff"),
         ]),
     ]
 
-    band_y = 777
-    for g_idx, (group_name, items) in enumerate(tech_groups):
-        gy = band_y + g_idx * 48
-        left.append(f'<text x="22" y="{gy}" class="tag-cap">{esc(group_name)}</text>')
-        gap = 6
-        raw_weights = [len(label) + 4.3 for label, _ in items]
-        total_w_weight = sum(raw_weights)
-        usable_w = 436 - gap * (len(items) - 1)
-        px = 22.0
+    stack_parts = []
+    for g_idx, (gname, items) in enumerate(tech_groups):
+        gy = 98 + g_idx * 68
+        stack_parts.append(f'<text x="24" y="{gy}" class="tag-cap">{esc(gname)}</text>')
+        gap = 10
+        raw_weights = [len(label) + 4.8 for label, _ in items]
+        total_wt = sum(raw_weights)
+        usable_w = 852 - gap * (len(items) - 1)
+        px = 24.0
         for item_i, (label, sq_col) in enumerate(items):
-            pw = (458.0 - px) if item_i == len(items) - 1 else round(usable_w * (raw_weights[item_i] / total_w_weight), 1)
-            py = gy + 7
-            left.append(f'<rect x="{px:.1f}" y="{py}" width="{pw:.1f}" height="23" fill="#121226" stroke="#2c2c66" stroke-width="0.9"/>')
-            left.append(f'<rect x="{px + 7.5:.1f}" y="{py + 8.5}" width="5.5" height="5.5" fill="{sq_col}"/>')
-            left.append(f'<text x="{px + 17.0:.1f}" y="{py + 14.8}" fill="#f2f2f2" font-size="8.6" font-weight="500">{esc(label)}</text>')
+            pw = (876.0 - px) if item_i == len(items) - 1 else round(usable_w * (raw_weights[item_i] / total_wt), 1)
+            py = gy + 10
+            stack_parts.append(f'<rect x="{px:.1f}" y="{py}" width="{pw:.1f}" height="32" fill="#121226" stroke="#2c2c66" stroke-width="1"/>')
+            stack_parts.append(f'<rect x="{px + 12.0:.1f}" y="{py + 12}" width="8" height="8" fill="{sq_col}"/>')
+            stack_parts.append(f'<text x="{px + 27.0:.1f}" y="{py + 20.5}" fill="#f2f2f2" font-size="12.2" font-weight="500">{esc(label)}</text>')
             px += pw + gap
 
-    left.append('<text x="22" y="925" class="axis">// LIVE TELEMETRY · SYNCED VIA GITHUB ACTIONS (IST)</text>')
-    left.append("</svg>")
-
-    # ==========================================================================
-    # RIGHT SVG (480 x 940): Plate + PageSpeed + 3D Iso + Languages + Work + OSS
-    # ==========================================================================
-    right = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{SVG_W}" height="{SVG_H}" viewBox="0 0 {SVG_W} {SVG_H}">',
-        f"<style>{css}</style>",
-        f"<defs>{shared_defs}</defs>",
-        f'<rect x="0" y="0" width="{SVG_W}" height="{SVG_H}" fill="#19192f"/>',
-        f'<rect x="3" y="3" width="{SVG_W - 6}" height="{SVG_H - 6}" filter="url(#grain)" opacity="0.045"/>',
-        # Giant low-opacity watermark behind bottom section
-        '<text x="240" y="910" text-anchor="middle" class="disp" font-size="94" font-weight="500" fill="#f2f2f2" opacity="0.032" letter-spacing="0.02em">TELEMETRY</text>',
-        f'<rect x="1.5" y="1.5" width="{SVG_W - 3}" height="{SVG_H - 3}" fill="none" stroke="#0000f2" stroke-width="3"/>',
-    ]
-
-    # Top woodcut plate
-    right.append(plate_block(plate_right_b64, "// 01 · TELEMETRY · PORTFOLIO & WORK"))
-
-    # --- #05 PAGESPEED ---
-    right.append('<text x="22" y="137" class="eyebrow">#05 PAGESPEED</text>')
-    right.append('<text x="458" y="137" text-anchor="end" class="axis">riturajthakur.me</text>')
-    right.append('<text x="22" y="163" class="sec-disp">Site Performance</text>')
-
-    ring_r = 28
-    circumference = 2 * math.pi * ring_r
-    for i, (label, val) in enumerate(scores):
-        cx = 76 + i * 110
-        cy = 213
-        offset = circumference * (1 - val / 100.0)
-        right.append(f'<circle cx="{cx}" cy="{cy}" r="{ring_r}" fill="#121226" stroke="#2c2c66" stroke-width="4"/>')
-        right.append(
-            f'<circle cx="{cx}" cy="{cy}" r="{ring_r}" fill="none" stroke="url(#gaugeGrad)" stroke-width="4.5" '
-            f'stroke-dasharray="{circumference:.2f}" stroke-dashoffset="{offset:.2f}" '
-            f'transform="rotate(-90 {cx} {cy})"/>'
-        )
-        right.append(f'<text x="{cx}" y="{cy + 7}" text-anchor="middle" class="disp" font-size="20" font-weight="400" fill="#f2f2f2">{val}</text>')
-        right.append(f'<text x="{cx}" y="{cy + 46}" text-anchor="middle" class="axis" letter-spacing="0.06em">{esc(label)}</text>')
-
-    # --- #06 CONTRIBUTIONS (3D Isometric Cobalt & White Prism City) ---
-    right.append(dotted_divider(286))
-    right.append('<text x="22" y="306" class="eyebrow">#06 CONTRIBUTIONS</text>')
-    right.append('<text x="22" y="331" class="sec-disp">3D Isometric Calendar</text>')
-
-    weeks_18 = cal["weeks"][-18:]
-    max_c = max(d["contributionCount"] for w in weeks_18 for d in w["contributionDays"]) or 1
-    tile_x = 9.0
-    tile_y = 4.5
-    origin_x = 112.0
-    origin_y = 358.0
-    iso_elems = []
-    for w_idx, week in enumerate(weeks_18):
-        for d_idx, day in enumerate(week["contributionDays"]):
-            cnt = day["contributionCount"]
-            h = 3.0 if cnt == 0 else min(28.0, 6.0 + (cnt / max_c) * 22.0)
-            cx = origin_x + (w_idx - d_idx) * tile_x
-            cy = origin_y + (w_idx + d_idx) * tile_y
-            top_col, left_col, right_col = iso_cobalt_colors(cnt, max_c)
-            tx, ty = cx, cy - h
-            top_pts = f"{tx:.1f},{ty - tile_y:.1f} {tx + tile_x:.1f},{ty:.1f} {tx:.1f},{ty + tile_y:.1f} {tx - tile_x:.1f},{ty:.1f}"
-            left_pts = f"{tx - tile_x:.1f},{ty:.1f} {tx:.1f},{ty + tile_y:.1f} {cx:.1f},{cy + tile_y:.1f} {cx - tile_x:.1f},{cy:.1f}"
-            right_pts = f"{tx + tile_x:.1f},{ty:.1f} {tx:.1f},{ty + tile_y:.1f} {cx:.1f},{cy + tile_y:.1f} {cx + tile_x:.1f},{cy:.1f}"
-            iso_elems.append(f'<polygon points="{left_pts}" fill="{left_col}" stroke="#19192f" stroke-width="0.35"/>')
-            iso_elems.append(f'<polygon points="{right_pts}" fill="{right_col}" stroke="#19192f" stroke-width="0.35"/>')
-            iso_elems.append(f'<polygon points="{top_pts}" fill="{top_col}" stroke="#19192f" stroke-width="0.35"/>')
-
-    right.append('<g transform="translate(0, -10)">')
-    right.extend(iso_elems)
-    right.append("</g>")
-
-    recent_18_total = sum(d["contributionCount"] for w in weeks_18 for d in w["contributionDays"])
-    right.append(f"""
-      <g transform="translate(312, 344)">
-        <rect x="0" y="0" width="146" height="96" fill="#121226" stroke="#0000f2" stroke-width="1"/>
-        <rect x="0" y="0" width="146" height="3" fill="#0000f2"/>
-        <text x="13" y="23" class="axis" letter-spacing="0.08em">CURRENT STREAK</text>
-        <text x="13" y="46" class="disp" font-size="22" font-weight="400" fill="#f2f2f2">{streak} DAYS</text>
-        <line x1="13" y1="56" x2="133" y2="56" stroke="#2c2c66" stroke-width="0.8"/>
-        <text x="13" y="72" class="axis" letter-spacing="0.08em">PAST 18 WEEKS</text>
-        <text x="13" y="88" class="mono" font-size="11.5" font-weight="600" fill="#8f9bff">{recent_18_total} <tspan fill="#9e9eb8" font-size="8.5" font-weight="400">CONTRIBS</tspan></text>
-      </g>
-    """)
-
-    # --- #07 LANGUAGES ---
-    right.append(dotted_divider(468))
-    right.append('<text x="22" y="488" class="eyebrow">#07 LANGUAGES</text>')
-    bar_x, bar_y, bar_total_w, bar_h = 22, 500, 436, 11
-    cx_bar = bar_x
-    for i, (_, pct, lcol) in enumerate(top_langs):
-        seg_w = (bar_total_w - (cx_bar - bar_x)) if i == len(top_langs) - 1 else (pct / 100.0) * bar_total_w
-        right.append(f'<rect x="{cx_bar:.2f}" y="{bar_y}" width="{max(2, seg_w):.2f}" height="{bar_h}" fill="{lcol}"/>')
-        cx_bar += seg_w
-    right.append(f'<rect x="{bar_x}" y="{bar_y}" width="{bar_total_w}" height="{bar_h}" fill="none" stroke="#2c2c66" stroke-width="0.8"/>')
-
-    legend_positions = [
-        (22, 529), (138, 529), (274, 529), (370, 529),
-        (22, 548), (138, 548), (274, 548),
-    ]
-    for i, (lname, pct, lcol) in enumerate(top_langs):
-        lx, ly = legend_positions[i]
-        display_name = "Jupyter" if lname == "Jupyter Notebook" else lname
-        right.append(f'<rect x="{lx}" y="{ly - 6.5}" width="6" height="6" fill="{lcol}"/>')
-        right.append(f'<text x="{lx + 10}" y="{ly}" class="muted">{esc(display_name)} <tspan fill="#f2f2f2" class="mono">{pct:.1f}%</tspan></text>')
-
-    # --- #08 SELECTED WORK ---
-    right.append(dotted_divider(568))
-    right.append('<text x="22" y="588" class="eyebrow">#08 SELECTED WORK</text>')
-    right.append('<text x="22" y="613" class="sec-disp">Featured Builds</text>')
-
-    projects = [
-        ("MindMetric", "LIVE", True,
-         "ML mental health estimator (0–10)",
-         "from 12 habits · Random Forest",
-         "Python · FastAPI · Next.js"),
-        ("4CE Workbench", "3D", False,
-         "Sovereign on-prem AI workbench",
-         "with GLSL shaders & Web Audio",
-         "Next.js 15 · Three.js · GLSL"),
-        ("India AI Trip Planner", "AI", False,
-         "Stateful catalog-grounded travel",
-         "agent · zero hallucinated stays",
-         "LangGraph · Gemini · Python"),
-        ("Lernova Attendsheets", "APP", False,
-         "Multi-role academic attendance &",
-         "anti-proxy QR session tracking",
-         "TypeScript · React · QR"),
-    ]
-
-    card_w, card_h = 212, 76
-    for idx, (title, pill, is_featured, line1, line2, tags) in enumerate(projects):
-        col = idx % 2
-        row = idx // 2
-        cx = 22 + col * (card_w + 12)
-        cy = 624 + row * (card_h + 10)
-        border_col = "#0000f2" if is_featured else "#2c2c66"
-        right.append(f'<rect x="{cx}" y="{cy}" width="{card_w}" height="{card_h}" fill="#121226" stroke="{border_col}" stroke-width="1"/>')
-        if is_featured:
-            right.append(f'<rect x="{cx}" y="{cy}" width="{card_w}" height="2.5" fill="#0000f2"/>')
-        pill_w = 32 if len(pill) <= 3 else 36
-        pill_bg = "#0000f2" if is_featured else "#19192f"
-        pill_border = "#0000f2" if is_featured else "#6c7bff"
-        pill_fg = "#ffffff" if is_featured else "#8f9bff"
-        right.append(f'<text x="{cx + 11}" y="{cy + 19}" class="disp" font-size="14" font-weight="400" fill="#f2f2f2">{esc(title)}</text>')
-        right.append(f'<rect x="{cx + card_w - pill_w - 9}" y="{cy + 8}" width="{pill_w}" height="14" fill="{pill_bg}" stroke="{pill_border}" stroke-width="0.8"/>')
-        right.append(f'<text x="{cx + card_w - pill_w / 2 - 9:.1f}" y="{cy + 17.7}" text-anchor="middle" fill="{pill_fg}" font-size="7.2" font-weight="600" class="mono">{esc(pill)}</text>')
-        right.append(f'<text x="{cx + 11}" y="{cy + 36}" fill="#9e9eb8" font-size="9.0">{esc(line1)}</text>')
-        right.append(f'<text x="{cx + 11}" y="{cy + 48}" fill="#9e9eb8" font-size="9.0">{esc(line2)}</text>')
-        right.append(f'<line x1="{cx + 11}" y1="{cy + 57}" x2="{cx + card_w - 11}" y2="{cy + 57}" stroke="#2c2c66" stroke-width="0.6"/>')
-        right.append(f'<text x="{cx + 11}" y="{cy + 69}" fill="#8f9bff" font-size="7.9" class="mono">{esc(tags)}</text>')
-
-    right.append('<text x="22" y="801" fill="#9e9eb8" font-size="8.4">Also: <tspan fill="#f2f2f2">Dental Clinic AI Call Agent</tspan> (n8n · Whisper) · <tspan fill="#f2f2f2">Sarvam Coding Agents</tspan> (Astro)</text>')
-
-    # --- #09 OPEN SOURCE ---
-    right.append(dotted_divider(813))
-    right.append('<text x="22" y="830" class="eyebrow">#09 OPEN SOURCE</text>')
-
     oss_grid = [
-        ("openfoodfacts-explorer", "#ff3df0", "Svelte"),
-        ("holoviz/panel", "#00f0ff", "Python"),
-        ("openfoodfacts-python", "#6c7bff", "SDK"),
-        ("WikiEduDashboard", "#f2f2f2", "Ruby"),
+        ("openfoodfacts/openfoodfacts-explorer", "#ff3df0", "SVELTE"),
+        ("holoviz/panel", "#00f0ff", "PYTHON"),
+        ("openfoodfacts/openfoodfacts-python", "#6c7bff", "SDK"),
+        ("WikiEducationFoundation/WikiEduDashboard", "#f2f2f2", "RUBY"),
     ]
+    oss_parts = []
     for idx, (rname, sq_col, rtag) in enumerate(oss_grid):
         col = idx % 2
         row = idx // 2
-        ox = 22 + col * 224
-        oy = 839 + row * 24
-        right.append(f'<rect x="{ox}" y="{oy}" width="212" height="19" fill="#121226" stroke="#2c2c66" stroke-width="0.8"/>')
-        right.append(f'<rect x="{ox + 7}" y="{oy + 6.5}" width="5.5" height="5.5" fill="{sq_col}"/>')
-        right.append(f'<text x="{ox + 17}" y="{oy + 12.6}" fill="#f2f2f2" font-size="8.4" class="mono">{esc(rname)}</text>')
-        right.append(f'<text x="{ox + 204}" y="{oy + 12.4}" text-anchor="end" fill="#77779e" font-size="7.7" class="mono">{esc(rtag)}</text>')
+        ox = 24 + col * (418 + 16)
+        oy = 368 + row * 48
+        oss_parts.append(f'<rect x="{ox}" y="{oy}" width="418" height="38" fill="#121226" stroke="#2c2c66" stroke-width="1"/>')
+        oss_parts.append(f'<rect x="{ox + 14}" y="{oy + 15}" width="8" height="8" fill="{sq_col}"/>')
+        oss_parts.append(f'<text x="{ox + 30}" y="{oy + 23.5}" fill="#f2f2f2" font-size="11.2" class="mono">{esc(rname)}</text>')
+        oss_parts.append(f'<text x="{ox + 402}" y="{oy + 23}" text-anchor="end" fill="#8f9bff" font-size="9.5" class="mono">{esc(rtag)}</text>')
 
     pills = [
-        ("1ST · COLLEGE SIH", "#0000f2", "#0000f2", "#ffffff", 22, 136),
-        ("4CE · AUTOMATION", "#121226", "#6c7bff", "#f2f2f2", 168, 138),
-        ("ACTIVE OSS CONTRIB", "#121226", "#2c2c66", "#9e9eb8", 316, 142),
+        ("1ST PLACE · COLLEGE SIH", "#0000f2", "#0000f2", "#ffffff", 24, 274),
+        ("TOOLS & AUTOMATION · 4CE", "#121226", "#6c7bff", "#f2f2f2", 314, 272),
+        ("ACTIVE OSS CONTRIBUTOR", "#121226", "#2c2c66", "#c9c9e2", 602, 274),
     ]
+    pill_parts = []
     for label, bg, bdr, fg, px, pw in pills:
-        right.append(f'<rect x="{px}" y="889" width="{pw}" height="20" fill="{bg}" stroke="{bdr}" stroke-width="0.9"/>')
-        right.append(f'<text x="{px + pw / 2:.1f}" y="902" text-anchor="middle" fill="{fg}" font-size="7.6" font-weight="600" class="mono" letter-spacing="0.06em">{esc(label)}</text>')
+        pill_parts.append(f'<rect x="{px}" y="472" width="{pw}" height="32" fill="{bg}" stroke="{bdr}" stroke-width="1"/>')
+        pill_parts.append(f'<text x="{px + pw / 2:.1f}" y="492" text-anchor="middle" fill="{fg}" font-size="10.2" font-weight="600" class="mono" letter-spacing="0.08em">{esc(label)}</text>')
 
-    right.append('<text x="22" y="925" class="axis">// SNAPSHOT @RITURAJTHAKUR1 · AUTO-REFRESH 12H</text>')
-    right.append("</svg>")
-
-    left_path = os.path.join(out_dir, "metrics-left.svg")
-    right_path = os.path.join(out_dir, "metrics-right.svg")
-    left_svg = "\n".join(left)
-    right_svg = "\n".join(right)
-
-    with open(left_path, "w", encoding="utf-8") as f:
-        f.write(left_svg)
-    with open(right_path, "w", encoding="utf-8") as f:
-        f.write(right_svg)
-
-    ET.parse(left_path)
-    ET.parse(right_path)
-    print(f"Generated & XML-validated:\n - {left_path} ({len(left_svg)} bytes)\n - {right_path} ({len(right_svg)} bytes)")
+    stack_inner = f"""
+      <text x="24" y="32" class="eyebrow">#07 TECH STACK</text>
+      <text x="876" y="32" text-anchor="end" class="axis">18 CORE TECHNOLOGIES</text>
+      <text x="24" y="66" class="sec-disp" font-size="30">Tools &amp; Stack</text>
+      {"".join(stack_parts)}
+      {dotted_divider(296)}
+      <text x="24" y="322" class="eyebrow">#08 OPEN SOURCE &amp; HIGHLIGHTS</text>
+      <text x="24" y="352" class="sec-disp" font-size="26">Open Source &amp; Milestones</text>
+      {"".join(oss_parts)}
+      {"".join(pill_parts)}
+      <text x="24" y="524" class="axis">// SNAPSHOT @RITURAJTHAKUR1 · AUTO-REFRESHED EVERY 12H VIA GITHUB ACTIONS</text>
+    """
+    write_and_validate(out_dir, "telemetry-stack.svg", svg_shell(540, css, stack_inner, watermark="RITURAJ · TELEMETRY", wm_size=92, wm_y=516))
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Generate Hermes-styled GitHub Telemetry SVGs.")
+    parser = argparse.ArgumentParser(description="Generate full-width Hermes-styled GitHub Telemetry chapters.")
     parser.add_argument("--stats", help="Path to cached gh_stats.json")
     parser.add_argument("--events", help="Path to cached gh_events.json")
     parser.add_argument("--out", default="assets", help="Output directory for SVGs")
