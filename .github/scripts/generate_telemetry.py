@@ -651,16 +651,23 @@ def build_svgs(user, events, scores, out_dir):
         proj_cards.append(f'<text x="{cx + 20}" y="{cy + 150}" fill="#7c7ca6" font-size="9.4" class="mono">{esc(url_note)}</text>')
 
     also_built = [
-        ("Dental Clinic AI Call Agent", "n8n · Faster-Whisper · Vapi.ai", "Voice AI reception & automated calendar slot booking"),
-        ("Sarvam Coding Agents", "Astro · TypeScript · Tailwind", "Unofficial concept product & download page"),
+        ("Dental Clinic AI Call Agent", "VOICE", False, "n8n · Faster-Whisper · Vapi.ai", "Voice AI reception & automated calendar slot booking", "dental-clinic-ai-call-agent"),
+        ("Sarvam Coding Agents", "LIVE", True, "Astro · TS · Tailwind", "Unofficial concept product & download page", "sarvam-coding-agents-concept.vercel.app"),
     ]
     also_cards = []
-    for i, (title, stack, desc) in enumerate(also_built):
+    for i, (title, badge, is_live, stack, desc, url_note) in enumerate(also_built):
         ax = 24 + i * (418 + 16)
-        also_cards.append(f'<rect x="{ax}" y="446" width="418" height="66" fill="#121226" stroke="#2c2c66" stroke-width="1"/>')
-        also_cards.append(f'<text x="{ax + 18}" y="470" class="disp" font-size="16" font-weight="400" fill="#f2f2f2">{esc(title)}</text>')
-        also_cards.append(f'<text x="{ax + 400}" y="469" text-anchor="end" fill="#8f9bff" font-size="9.2" class="mono">{esc(stack)}</text>')
-        also_cards.append(f'<text x="{ax + 18}" y="493" fill="#9e9eb8" font-size="11.2">{esc(desc)}</text>')
+        bw = 42 if len(badge) <= 4 else 48
+        bbg = "#0000f2" if is_live else "#19192f"
+        bbdr = "#0000f2" if is_live else "#6c7bff"
+        bfg = "#ffffff" if is_live else "#8f9bff"
+        also_cards.append(f'<rect x="{ax}" y="446" width="418" height="74" fill="#121226" stroke="#2c2c66" stroke-width="1"/>')
+        also_cards.append(f'<text x="{ax + 18}" y="468" class="disp" font-size="16" font-weight="400" fill="#f2f2f2">{esc(title)}</text>')
+        also_cards.append(f'<rect x="{ax + 402 - bw}" y="454" width="{bw}" height="17" fill="{bbg}" stroke="{bbdr}" stroke-width="0.9"/>')
+        also_cards.append(f'<text x="{ax + 402 - bw / 2:.1f}" y="465.5" text-anchor="middle" fill="{bfg}" font-size="8.0" font-weight="600" class="mono">{esc(badge)}</text>')
+        also_cards.append(f'<text x="{ax + 18}" y="489" fill="#c6c6de" font-size="11.0">{esc(desc)}</text>')
+        also_cards.append(f'<text x="{ax + 18}" y="508" fill="#8f9bff" font-size="9.0" class="mono">{esc(stack)}</text>')
+        also_cards.append(f'<text x="{ax + 402}" y="508" text-anchor="end" fill="#7c7ca6" font-size="8.6" class="mono">{esc(url_note)}</text>')
 
     work_inner = f"""
       <text x="24" y="32" class="eyebrow">#06 SELECTED WORK</text>
